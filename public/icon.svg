@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Un biberon base de données : une tétine sur une pile de cylindres.
+       Tout tient dans le cercle central de 80 %, pour l'icône « maskable ». -->
+  <rect width="512" height="512" fill="#F7F6F1"/>
+  <g transform="translate(256 256) scale(1.12) translate(-256 -256)">
+  <g fill="#F7F6F1" stroke="#13799B" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M214 214 C214 184 238 176 244 160 C248 150 240 142 240 128 A16 16 0 1 1 272 128 C272 142 264 150 268 160 C274 176 298 184 298 214"/>
+    <rect x="198" y="208" width="116" height="44" rx="8"/>
+    <path d="M178 258 V398 A78 20 0 0 0 334 398 V258"/>
+    <ellipse cx="256" cy="258" rx="78" ry="20"/>
+    <path d="M178 305 A78 20 0 0 0 334 305"/>
+    <path d="M178 352 A78 20 0 0 0 334 352"/>
+  </g>
+  <path d="M250 170 C250 180 260 185 260 194 A8 8 0 0 1 244 194 C244 186 250 180 250 170 Z" fill="#13799B"/>
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+# En-têtes servis par Cloudflare Pages.
+# La CSP interdit toute connexion hors du site lui-même : même par erreur,
+# l'app ne peut rien envoyer ailleurs ni charger de police ou de script tiers.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+
+# Le service worker et la page doivent toujours être revérifiés, sinon une
+# mise à jour peut rester bloquée sur l'ancien code.
+/sw.js
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
+
+# Les fichiers à empreinte ne changent jamais.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
