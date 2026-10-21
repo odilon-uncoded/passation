@@ -3,6 +3,7 @@ import { useLocalCollection } from './hooks/useLocalCollection'
 import { useDeviceId } from './hooks/useDeviceId'
 import { CLE_EVENEMENTS, SOURCES } from './domaine/evenements'
 import ZoneSaisie from './components/ZoneSaisie'
+import DepuisLeDernier from './components/DepuisLeDernier'
 
 const CLE_SOURCE = 'ps-source'
 
@@ -27,11 +28,12 @@ export default function App() {
     try { localStorage.setItem(CLE_SOURCE, s) } catch { /* ok */ }
   }
 
+  // La saisie reste collée en bas, à portée du pouce. Quand un panneau
+  // s'ouvre, c'est le haut qui rétrécit et défile, jamais les gros boutons.
   return (
-    <div className="min-h-dvh flex flex-col">
-      {/* "Depuis le dernier..." arrive avec la tranche (c). */}
-      <main className="flex-1 p-4">
-        <h1 className="text-2xl font-bold">Passation</h1>
+    <div className="h-dvh flex flex-col">
+      <main className="flex-1 min-h-0 overflow-y-auto px-4 pt-[max(1rem,env(safe-area-inset-top))]">
+        <DepuisLeDernier items={items} />
       </main>
       <ZoneSaisie
         items={items}

@@ -3,6 +3,7 @@ import {
   timestampDepuisHeure,
   plageDepuisHeures,
   formatDuree,
+  jourRelatif,
   heureCourte,
   ilYa,
   MINUTE,
@@ -68,5 +69,15 @@ describe('formats', () => {
 
   it('ilYa', () => {
     expect(ilYa(15, at(22, 9, 0))).toBe(at(22, 8, 45))
+  })
+})
+
+describe('jourRelatif', () => {
+  const maintenant = at(21, 9, 0)
+  it("rien aujourd'hui, hier, puis le nom du jour", () => {
+    expect(jourRelatif(at(21, 0, 0), maintenant)).toBe('')
+    expect(jourRelatif(at(20, 23, 59), maintenant)).toBe('hier ')
+    expect(jourRelatif(at(20, 0, 0), maintenant)).toBe('hier ')
+    expect(jourRelatif(at(19, 23, 0), maintenant)).toBe('lundi ')
   })
 })

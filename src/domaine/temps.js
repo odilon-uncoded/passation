@@ -66,3 +66,14 @@ export function formatDuree(ms) {
 export function estAvantAujourdhui(ts, maintenant = Date.now()) {
   return ts < debutJournee(maintenant)
 }
+
+// "", "hier " ou "lundi " devant une heure, selon le jour où elle tombe.
+// La veille se calcule avec setDate, pour les nuits de changement d'heure.
+export function jourRelatif(ts, maintenant = Date.now()) {
+  const aujourdhui = debutJournee(maintenant)
+  if (ts >= aujourdhui) return ''
+  const veille = new Date(aujourdhui)
+  veille.setDate(veille.getDate() - 1)
+  if (ts >= veille.getTime()) return 'hier '
+  return `${new Date(ts).toLocaleDateString('fr-FR', { weekday: 'long' })} `
+}

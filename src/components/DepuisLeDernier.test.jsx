@@ -1,0 +1,50 @@
+import { render, screen, fireEvent, act, within } from '@testing-library/react'
+import App from '../App'
+import { CLE_EVENEMENTS } from '../domaine/evenements'
+import { at, ev } from '../test/dates'
+
+const ligne = (titre) => screen.getByRole('listitem', { name: titre })
+const avancer = (ms) => act(() => vi.advanceTimersByTime(ms))
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  vi.setSystemTime(at(21, 17, 0))
+})
+afterEach(() => vi.useRealTimers())
+
+describe('Depuis le dernier...', () => {
+  it("affiche ce qui est stocké, et rien d'inventé", () => {
+    localStorage.setItem(CLE_EVENEMENTS, JSON.stringify([ev({ type: 'biberon', timestamp: at(21, 14, 50), quantite: 120 })]))
+    render(<App />)
+    expect(ligne('Biberon')).toHaveTextContent('il y a 2 h 10')
+    expect(ligne('Biberon')).toHaveTextContent('à 14h50, 120 ml')
+    expect(ligne('Selle')).toHaveTextContent('Rien de noté')
+  })
+
+  it('une saisie apparaît tout de suite', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Biberon' }))
+    fireEvent.click(screen.getByRole('button', { name: '150' }))
+    expect(ligne('Biberon')).toHaveTextContent("il y a moins d'une minute")
+  })
+
+  it('se met à jour chaque minute', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Sommeil' }))
+    expect(ligne('Sommeil')).toHaveTextContent("dort depuis moins d'une minute")
+    avancer(60 * 1000)
+    expect(ligne('Sommeil')).toHaveTextContent('dort depuis 1 min')
+    fireEvent.click(screen.getByRole('button', { name: 'Réveil' }))
+    expect(within(ligne('Sommeil')).getByText(/réveil il y a/)).toBeInTheDocument()
+  })
+
+  it('se met à jour au retour au premier plan', () => {
+    localStorage.setItem(CLE_EVENEMENTS, JSON.stringify([ev({ type: 'selle', timestamp: at(21, 16, 0), selleType: 'liquide' })]))
+    render(<App />)
+    expect(ligne('Selle')).toHaveTextContent('il y a 1 h')
+    // Une minuterie suspendue par iOS : l'heure avance sans tic.
+    vi.setSystemTime(at(21, 17, 30))
+    act(() => document.dispatchEvent(new Event('visibilitychange')))
+    expect(ligne('Selle')).toHaveTextContent('il y a 1 h 30')
+  })
+})

@@ -31,6 +31,8 @@ Toutes le 2026-10-21, avec Odilon.
 - **L'export CSV n'a pas de bouton en v1**, seulement la fonction testée.
 - **Le résumé copié n'indique pas la source** (maison ou crèche), pour garder le texte court.
 - **Ouvrir un panneau ferme le bandeau** de la saisie précédente : empilés, les deux poussent les gros boutons hors de l'écran.
+- **La saisie reste collée en bas** de l'écran Maintenant. Quand un panneau s'ouvre, c'est « Depuis le dernier... » qui rétrécit et défile.
+- **« Depuis le dernier... »** : une ligne par type, la durée en gros (« il y a 2 h 10 », « dort depuis 45 min », « réveil il y a 1 h 20 »), l'heure exacte en dessous. Rafraîchi chaque minute et au retour au premier plan (`useMaintenant`).
 
 ## Données et confidentialité
 
