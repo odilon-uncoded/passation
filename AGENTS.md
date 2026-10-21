@@ -89,5 +89,5 @@ Les tests doivent passer quel que soit le fuseau de la machine : les dates de te
 
 - PWA par `vite-plugin-pwa` (mise à jour automatique). Le service worker ne met en cache que les fichiers de l'app, jamais les données.
 - Icône : le « biberon base de données », `public/icon.svg`, bleu canard `#13799B` sur crème `#F7F6F1`, dessin tenu dans le cercle central de 80 %. Les PNG (180, 192, 512) en sont tirés par rendu Chromium.
-- Cloudflare Pages, projet `passation`, déploiement par `npm run deploy` (wrangler en `npx`, rien d'installé). `public/_headers` pose une CSP qui interdit toute connexion hors du site.
+- En ligne sur **https://passation.pages.dev** depuis le 2026-10-21. Projet Cloudflare Pages classique `passation`, créé avec `--force` pour éviter la bascule automatique de wrangler vers Workers (ne plus passer `--force`). Déploiement par `npm run deploy` (wrangler en `npx`, rien d'installé). `public/_headers` pose une CSP qui interdit toute connexion hors du site.
 - **L'adresse ne doit jamais changer** : le stockage local est lié à elle. Changer d'adresse, c'est repartir d'une app vide.
