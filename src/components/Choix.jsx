@@ -7,8 +7,9 @@ const bouton = (actif) =>
   }`
 
 // Le "?" vaut null : la quantité n'est pas connue.
+// Une quantité libre déjà enregistrée (135) s'affiche dans le champ.
 export function ChoixBiberon({ valeur, onChoisir }) {
-  const [libre, setLibre] = useState('')
+  const [libre, setLibre] = useState(valeur != null && !QUANTITES_RAPIDES.includes(valeur) ? String(valeur) : '')
   const q = parseInt(libre, 10)
   const libreValide = Number.isInteger(q) && q > 0 && q <= QUANTITE_MAX
 

@@ -1,5 +1,5 @@
 import { at, ev } from '../test/dates'
-import { lignesDepuisLeDernier } from './libelles'
+import { lignesDepuisLeDernier, ligneFrise } from './libelles'
 
 const parType = (lignes) => Object.fromEntries(lignes.map((l) => [l.type, l]))
 
@@ -54,5 +54,25 @@ describe('lignesDepuisLeDernier', () => {
     const l = parType(lignesDepuisLeDernier(items, tot))
     expect(l.biberon.detail).toBe('hier à 22h30, 180 ml')
     expect(l.selle.detail).toBe('lundi à 18h00, moulée')
+  })
+})
+
+describe('ligneFrise', () => {
+  const maintenant = at(21, 17, 0)
+  it('heure et texte, une nuit commencée hier', () => {
+    expect(ligneFrise(ev({ type: 'biberon', timestamp: at(21, 8, 10), quantite: 120 }), maintenant)).toEqual({
+      heure: '8h10',
+      texte: 'Biberon 120 ml',
+    })
+    expect(ligneFrise(ev({ type: 'selle', timestamp: at(21, 9, 5), selleType: 'liquide' }), maintenant).texte).toBe(
+      'Selle liquide'
+    )
+    expect(ligneFrise(ev({ type: 'sommeil', timestamp: at(20, 20, 10), fin: at(21, 7, 5) }), maintenant)).toEqual({
+      heure: 'hier 20h10',
+      texte: "Sommeil jusqu'à 7h05 (10 h 55)",
+    })
+    expect(ligneFrise(ev({ type: 'sommeil', timestamp: at(21, 16, 15) }), maintenant).texte).toBe(
+      'Sommeil en cours (45 min)'
+    )
   })
 })

@@ -59,3 +59,14 @@ export function lignesDepuisLeDernier(items, maintenant = Date.now()) {
     { type: 'sommeil', titre: 'Sommeil', ...ligneSommeil },
   ]
 }
+
+// Une ligne de la frise : l'heure à gauche, ce qui s'est passé à droite.
+export function ligneFrise(e, maintenant = Date.now()) {
+  const heure = `${jourRelatif(e.timestamp, maintenant)}${heureCourte(e.timestamp)}`
+  let texte
+  if (e.type === 'biberon') texte = e.quantite ? `Biberon ${e.quantite} ml` : 'Biberon'
+  else if (e.type === 'selle') texte = `Selle ${libelleSelle(e)}`
+  else if (e.fin != null) texte = `Sommeil jusqu'à ${heureCourte(e.fin)} (${formatDuree(e.fin - e.timestamp)})`
+  else texte = `Sommeil en cours (${formatDuree(maintenant - e.timestamp)})`
+  return { heure, texte }
+}

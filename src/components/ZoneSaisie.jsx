@@ -69,7 +69,7 @@ export default function ZoneSaisie({ items, actions, source, onSource, deviceId 
   const libelleSommeil = source === 'maison' && enCours ? 'Réveil' : 'Sommeil'
 
   return (
-    <div className="flex flex-col gap-3 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+    <div className="flex flex-col gap-3 px-4 pt-3 pb-3">
       {evenementBandeau && (
         <Bandeau
           key={`${bandeau.id}-${bandeau.champ}`}

@@ -33,6 +33,9 @@ Toutes le 2026-10-21, avec Odilon.
 - **Ouvrir un panneau ferme le bandeau** de la saisie précédente : empilés, les deux poussent les gros boutons hors de l'écran.
 - **La saisie reste collée en bas** de l'écran Maintenant. Quand un panneau s'ouvre, c'est « Depuis le dernier... » qui rétrécit et défile.
 - **« Depuis le dernier... »** : une ligne par type, la durée en gros (« il y a 2 h 10 », « dort depuis 45 min », « réveil il y a 1 h 20 »), l'heure exacte en dessous. Rafraîchi chaque minute et au retour au premier plan (`useMaintenant`).
+- **Trois onglets en bas**, l'app s'ouvre toujours sur Maintenant. La saisie n'existe que sur Maintenant.
+- **Frise de la Journée** : aujourd'hui seulement (depuis minuit, nuit d'hier comprise). Toucher une ligne ouvre l'édition, pré-remplie puisqu'on corrige une saisie existante (`edition.js`). Un sommeil terminé ne peut pas redevenir en cours. Supprimer demande un second tap.
+- **Prénom** : clé `ps-prenom`, saisi sur l'écran Résumé.
 
 ## Données et confidentialité
 
@@ -40,7 +43,7 @@ Les données concernent un mineur.
 
 - **Local-first** : tout reste sur l'appareil, en localStorage. Aucun serveur, aucun traceur, aucun CDN, polices système.
 - Ne collecter que ce qui est affiché. Le prénom est optionnel, dans sa propre clé, et ne figure jamais dans un événement ni dans l'export.
-- Clés préfixées `ps-`. `ps-evenements` porte la collection, `ps-device-id` l'identifiant d'appareil.
+- Clés préfixées `ps-`. `ps-evenements` porte la collection, `ps-device-id` l'identifiant d'appareil, `ps-source` la position de l'interrupteur, `ps-prenom` le prénom.
 - **Rétention 7 jours, appliquée à la lecture seulement** (`evenementsConserves`). Jamais d'écriture destructive depuis un effet.
 - L'export CSV n'inclut l'identifiant d'appareil que sur demande explicite (`avecDeviceId`).
 - Sur iOS, l'app doit être installée sur l'écran d'accueil : dans un simple onglet Safari, le stockage peut être effacé après 7 jours sans visite.
