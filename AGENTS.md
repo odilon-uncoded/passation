@@ -92,3 +92,12 @@ Les tests doivent passer quel que soit le fuseau de la machine : les dates de te
 - En ligne sur **https://passation.pages.dev** depuis le 2026-10-21. Projet Cloudflare Pages classique `passation`, créé avec `--force` pour éviter la bascule automatique de wrangler vers Workers (ne plus passer `--force`). Déploiement par `npm run deploy` (wrangler en `npx`, rien d'installé). `public/_headers` pose une CSP qui interdit toute connexion hors du site.
 - Code sur GitHub, dépôt privé `odiloncorby-creator/passation` (remote `origin`, SSH). Le dépôt ne contient que le code, jamais de données.
 - **L'adresse ne doit jamais changer** : le stockage local est lié à elle. Changer d'adresse, c'est repartir d'une app vide.
+
+## À suivre
+
+Points ouverts au 2026-10-21. Les retirer une fois tranchés, et reporter la décision plus haut.
+
+- **Hors ligne à la crèche (prioritaire)** : le 2026-10-21, l'app ne s'est pas ouverte sans réseau. Le service worker fonctionne dans Chromium, coupé du réseau, sur le site en ligne. Piste principale, non confirmée : l'app installée sur l'iPhone n'avait jamais été lancée avec du réseau, ou elle a été ouverte dans Safari. En attente des réponses d'Odilon (icône ou Safari, déjà lancée avant, ce qui s'affichait). Proposés, pas encore validés : un signe « Prête hors ligne » dans l'app, un test sous WebKit avec Playwright.
+- **CSP de `public/_headers`** : ajoutée sans avoir été annoncée. À garder ou à retirer, selon Odilon.
+- **Rien n'a été testé sur un vrai iPhone** : roue des heures, copie du résumé, usage d'une main, lisibilité au soleil, icône sur l'écran d'accueil.
+- **Hypothèses faibles signalées, non tranchées** : la frise ne montre qu'aujourd'hui. La source n'apparaît pas dans la frise. Toucher l'onglet Journée ne ferme pas l'édition. Le mode Crèche ne permet pas de saisir un sommeil en cours. L'interrupteur reste dans sa position d'une ouverture à l'autre. L'icône Baby pour Selle. Les libellés « dort depuis » et « réveil il y a ». « moins d'une minute » passe sur deux lignes.
