@@ -29,6 +29,8 @@ Toutes le 2026-10-21, avec Odilon.
 - **Champs d'heure vides à l'ouverture**, bouton Enregistrer grisé tant qu'ils ne sont pas remplis, pour ne jamais enregistrer une valeur pré-remplie par erreur.
 - **Biberon de quantité inconnue** : `quantite: null`, bouton « ? ».
 - **L'export CSV n'a pas de bouton en v1**, seulement la fonction testée.
+- **Le résumé copié n'indique pas la source** (maison ou crèche), pour garder le texte court.
+- **Ouvrir un panneau ferme le bandeau** de la saisie précédente : empilés, les deux poussent les gros boutons hors de l'écran.
 
 ## Données et confidentialité
 

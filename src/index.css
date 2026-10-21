@@ -2,7 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Polices système : rien à héberger ni à précharger. */
+/* Polices système : rien à héberger ni à précharger. 18px de base, pour une
+   lecture à bout de bras. */
 html {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 18px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  @apply bg-fond text-encre;
 }

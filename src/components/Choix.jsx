@@ -1,0 +1,72 @@
+import { useState } from 'react'
+import { QUANTITES_RAPIDES, QUANTITE_MAX, SELLE_TYPES } from '../domaine/evenements'
+
+const bouton = (actif) =>
+  `min-h-cible rounded-lg text-lg font-semibold border-2 ${
+    actif ? 'bg-encre text-fond border-encre' : 'bg-fond text-encre border-encre'
+  }`
+
+// Le "?" vaut null : la quantité n'est pas connue.
+export function ChoixBiberon({ valeur, onChoisir }) {
+  const [libre, setLibre] = useState('')
+  const q = parseInt(libre, 10)
+  const libreValide = Number.isInteger(q) && q > 0 && q <= QUANTITE_MAX
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="grid grid-cols-5 gap-2">
+        {QUANTITES_RAPIDES.map((q) => (
+          <button key={q} type="button" onClick={() => onChoisir(q)} className={bouton(valeur === q)}>
+            {q}
+          </button>
+        ))}
+        <button
+          type="button"
+          aria-label="Quantité inconnue"
+          onClick={() => onChoisir(null)}
+          className={bouton(valeur === null)}
+        >
+          ?
+        </button>
+      </div>
+      <form
+        className="flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (libreValide) onChoisir(q)
+        }}
+      >
+        <input
+          type="number"
+          inputMode="numeric"
+          min="1"
+          max={QUANTITE_MAX}
+          placeholder="Autre quantité (ml)"
+          aria-label="Autre quantité en ml"
+          value={libre}
+          onChange={(e) => setLibre(e.target.value)}
+          className="flex-1 min-w-0 min-h-cible rounded-lg border-2 border-filet px-3 text-lg"
+        />
+        <button
+          type="submit"
+          disabled={!libreValide}
+          className={`${bouton(libreValide && valeur === q && !QUANTITES_RAPIDES.includes(q))} px-5 disabled:opacity-30`}
+        >
+          OK
+        </button>
+      </form>
+    </div>
+  )
+}
+
+export function ChoixSelle({ valeur, onChoisir }) {
+  return (
+    <div className="grid grid-cols-3 gap-2">
+      {SELLE_TYPES.map((s) => (
+        <button key={s.id} type="button" onClick={() => onChoisir(s.id)} className={bouton(valeur === s.id)}>
+          {s.libelle}
+        </button>
+      ))}
+    </div>
+  )
+}
