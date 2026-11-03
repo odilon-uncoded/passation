@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { parseDegres, patchEditionSante, valeursInitialesSante } from '../domaine/sante'
+import { parseDegres, parseDose, patchEditionSante, valeursInitialesSante } from '../domaine/sante'
 import { ChoixBouffees } from './SaisieVentoline'
 import ChampHeure from './ChampHeure'
 
@@ -14,6 +14,22 @@ export default function EditeurSante({ evenement, onEnregistrer, onSupprimer }) 
   return (
     <div className="flex flex-col gap-4">
       {evenement.type === 'ventoline' && <ChoixBouffees valeur={v.bouffees} onChoisir={changer('bouffees')} />}
+      {evenement.type === 'doliprane' && (
+        <label className="flex items-center gap-3">
+          <span className="font-semibold shrink-0">Dose</span>
+          <input
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            aria-label={`Dose en ${evenement.unite}`}
+            aria-invalid={v.dose.trim() !== '' && parseDose(v.dose, evenement.unite) === null}
+            value={v.dose}
+            onChange={(e) => changer('dose')(e.target.value)}
+            className="flex-1 min-w-0 min-h-cible rounded-xl border-2 border-filet px-3 text-lg bg-fond"
+          />
+          <span className="text-lg text-doux">{evenement.unite}</span>
+        </label>
+      )}
       {evenement.type === 'temperature' && (
         <label className="flex items-center gap-3">
           <span className="font-semibold shrink-0">Degrés</span>

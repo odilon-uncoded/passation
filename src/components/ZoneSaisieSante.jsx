@@ -1,18 +1,23 @@
 import { useCallback, useState } from 'react'
-import { Thermometer, Wind, X } from '@phosphor-icons/react'
-import { creerTemperature, creerVentoline, libelleSaisieSante } from '../domaine/sante'
+import { Pill, Thermometer, Wind, X } from '@phosphor-icons/react'
+import { creerDoliprane, creerTemperature, creerVentoline, libelleSaisieSante } from '../domaine/sante'
 import { annulationAjout, annuler } from '../domaine/annulation'
 import Bandeau from './Bandeau'
+import SaisieDoliprane from './SaisieDoliprane'
 import SaisieTemperature from './SaisieTemperature'
 import SaisieVentoline from './SaisieVentoline'
 
-const TITRES = { ventoline: 'Ventoline', temperature: 'Température' }
-const POINTS = { ventoline: 'bg-ventoline', temperature: 'bg-temp' }
+const TITRES = { ventoline: 'Ventoline', doliprane: 'Doliprane', temperature: 'Température' }
+const POINTS = { ventoline: 'bg-ventoline', doliprane: 'bg-doli', temperature: 'bg-temp' }
 
 const TEINTES = {
   ventoline: {
     plein: 'bg-ventoline text-white border-ventoline',
     ouvert: 'bg-ventolineclair text-ventoline border-ventoline',
+  },
+  doliprane: {
+    plein: 'bg-doli text-white border-doli',
+    ouvert: 'bg-doliclair text-doli border-doli',
   },
   temperature: {
     plein: 'bg-temp text-white border-temp',
@@ -24,7 +29,7 @@ const TEINTES = {
 // saisie, le panneau du suivi choisi et un gros bouton par suivi activé.
 // « Maintenant » enregistre tout de suite pour la Ventoline ; une autre heure
 // et toute température passent par un récapitulatif à confirmer.
-export default function ZoneSaisieSante({ items, actions, deviceId, enfantId, actifs, crise }) {
+export default function ZoneSaisieSante({ items, actions, deviceId, enfantId, actifs, crise, reglageDoliprane, onReglerDoliprane }) {
   const [ouvert, setOuvert] = useState(null)
   const [finArmee, setFinArmee] = useState(false)
   const [bandeau, setBandeau] = useState(null)
@@ -47,8 +52,17 @@ export default function ZoneSaisieSante({ items, actions, deviceId, enfantId, ac
   const evenementBandeau = bandeau && items.find((e) => e.id === bandeau.id)
   const boutons = [
     { type: 'ventoline', Icone: Wind },
+    { type: 'doliprane', Icone: Pill },
     { type: 'temperature', Icone: Thermometer },
   ].filter((b) => actifs.includes(b.type))
+
+  // Le nombre de boutons décide de la grille : trois suivis tiennent sur une
+  // rangée, quatre (avec Fin de crise) sur deux.
+  const total = boutons.length + (crise ? 1 : 0)
+  let colonnes = 'grid-cols-1'
+  if (total >= 4) colonnes = 'grid-cols-2'
+  else if (total === 3) colonnes = crise ? 'grid-cols-[1fr_1.4fr_1fr]' : 'grid-cols-3'
+  else if (total === 2) colonnes = 'grid-cols-2'
 
   return (
     <div className="flex flex-col gap-3 px-4 pt-3 pb-3 bg-fond rounded-t-3xl border-t-2 border-x-2 border-filet shadow-[0_-10px_30px_rgba(20,35,46,0.08)]">
@@ -93,6 +107,18 @@ export default function ZoneSaisieSante({ items, actions, deviceId, enfantId, ac
               onEnregistrer={(bouffees, timestamp) => ajouter(creerVentoline({ ...commun, timestamp, bouffees }), false)}
             />
           )}
+          {ouvert === 'doliprane' && (
+            <SaisieDoliprane
+              reglage={reglageDoliprane}
+              onRegler={onReglerDoliprane}
+              onMaintenant={(dose) =>
+                ajouter(creerDoliprane({ ...commun, timestamp: Date.now(), dose, unite: reglageDoliprane.unite }), true)
+              }
+              onEnregistrer={(dose, timestamp) =>
+                ajouter(creerDoliprane({ ...commun, timestamp, dose, unite: reglageDoliprane.unite }), false)
+              }
+            />
+          )}
           {ouvert === 'temperature' && (
             <SaisieTemperature
               onEnregistrer={(degres, timestamp) => ajouter(creerTemperature({ ...commun, timestamp, degres }), false)}
@@ -115,7 +141,7 @@ export default function ZoneSaisieSante({ items, actions, deviceId, enfantId, ac
         </button>
       )}
 
-      <div className={`grid gap-2 ${crise ? 'grid-cols-[1fr_1.4fr_1fr]' : boutons.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+      <div className={`grid gap-2 ${colonnes}`}>
         {boutons.map(({ type, Icone }) => {
           const t = TEINTES[type]
           const compact = !!ouvert || !!crise
@@ -126,8 +152,10 @@ export default function ZoneSaisieSante({ items, actions, deviceId, enfantId, ac
               onClick={() => toucher(type)}
               aria-pressed={ouvert === type}
               className={`${
-                crise
-                  ? 'h-cible text-[15px] leading-tight px-1'
+                crise || total >= 3
+                  ? compact
+                    ? 'h-cible text-[15px] leading-tight px-1'
+                    : 'h-24 flex-col gap-1 text-[15px]'
                   : compact
                     ? 'h-cible flex-row gap-2 text-lg'
                     : 'h-24 flex-col gap-1 text-lg'
@@ -135,7 +163,7 @@ export default function ZoneSaisieSante({ items, actions, deviceId, enfantId, ac
                 ouvert === type ? t.ouvert : t.plein
               }`}
             >
-              {!crise && <Icone size={compact ? 26 : 34} weight="bold" />}
+              {!crise && !(total >= 3 && compact) && <Icone size={compact ? 26 : 34} weight="bold" />}
               {TITRES[type]}
             </button>
           )

@@ -4,6 +4,7 @@ import { useDeviceId } from './hooks/useDeviceId'
 import { CLE_EVENEMENTS } from './domaine/evenements'
 import { CLE_SANTE, santeConservees, santeDeEnfant } from './domaine/sante'
 import { CLE_CRISES, CLE_PROTOCOLES, protocoleValide } from './domaine/crise'
+import { CLE_DOLIPRANE, reglageValide } from './domaine/doliprane'
 import {
   CLE_ENFANTS,
   CLE_REPRISE,
@@ -74,6 +75,7 @@ export default function App() {
   const [sante, actionsSante] = useLocalCollection(CLE_SANTE)
   const [protocoles, actionsProtocoles] = useLocalCollection(CLE_PROTOCOLES)
   const [crises, actionsCrises] = useLocalCollection(CLE_CRISES)
+  const [reglagesDoliprane, actionsDoliprane] = useLocalCollection(CLE_DOLIPRANE)
   const [enfantsBruts, actionsEnfants] = useLocalCollection(CLE_ENFANTS)
   const deviceId = useDeviceId()
   const [vue, setVue] = useState({ ecran: 'accueil' })
@@ -157,6 +159,8 @@ export default function App() {
           actionsProtocoles={actionsProtocoles}
           crises={crises}
           actionsCrises={actionsCrises}
+          reglageDoliprane={reglageValide(reglagesDoliprane.find((r) => r.id === enfant.id))}
+          actionsDoliprane={actionsDoliprane}
         />
       )
     }

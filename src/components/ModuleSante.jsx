@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import CarteCrise from './CarteCrise'
 import DepuisLaDernierePrise from './DepuisLaDernierePrise'
+import EditeurDoliprane from './EditeurDoliprane'
 import EditeurProtocole from './EditeurProtocole'
 import EcranJourneeSante from './EcranJourneeSante'
 import EnteteModule from './EnteteModule'
@@ -23,6 +24,8 @@ export default function ModuleSante({
   actionsProtocoles,
   crises,
   actionsCrises,
+  reglageDoliprane,
+  actionsDoliprane,
 }) {
   const [ecran, setEcran] = useState('maintenant')
   // Redessiné chaque minute : le bouton « Noter N bouffées » suit le palier.
@@ -35,6 +38,23 @@ export default function ModuleSante({
     if (c) actionsCrises.add(c)
   }
   const terminer = () => actionsCrises.update(crise.id, { fin: Date.now() })
+
+  if (ecran === 'doliprane') {
+    return (
+      <div className="h-dvh overflow-y-auto bg-papier px-4 pt-[max(0.5rem,env(safe-area-inset-top))]">
+        <EnteteModule libelle={libelle} module="Santé" onAccueil={onAccueil} />
+        <EditeurDoliprane
+          reglage={reglageDoliprane}
+          enfantId={enfantId}
+          onRetour={() => setEcran('maintenant')}
+          onEnregistrer={(r) => {
+            actionsDoliprane.add(r)
+            setEcran('maintenant')
+          }}
+        />
+      </div>
+    )
+  }
 
   if (ecran === 'protocole') {
     return (
@@ -70,7 +90,12 @@ export default function ModuleSante({
                 onProtocole={() => setEcran('protocole')}
               />
             )}
-            <DepuisLaDernierePrise items={items} actifs={actifs} />
+            <DepuisLaDernierePrise
+              items={items}
+              actifs={actifs}
+              reglageDoliprane={reglageDoliprane}
+              onReglerDoliprane={() => setEcran('doliprane')}
+            />
           </div>
         )}
         {ecran === 'journee' && <EcranJourneeSante items={items} actions={actions} actifs={actifs} />}
@@ -83,6 +108,8 @@ export default function ModuleSante({
           enfantId={enfantId}
           actifs={actifs}
           crise={crise ? { bouffees: etatCrise(crise, maintenant).palier.bouffees, onFin: terminer } : null}
+          reglageDoliprane={reglageDoliprane}
+          onReglerDoliprane={() => setEcran('doliprane')}
         />
       )}
       <Onglets actif={ecran} onChange={setEcran} />

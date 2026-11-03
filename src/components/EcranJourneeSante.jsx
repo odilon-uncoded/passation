@@ -1,12 +1,16 @@
 import { useState } from 'react'
-import { Thermometer, Wind, X } from '@phosphor-icons/react'
+import { Pill, Thermometer, Wind, X } from '@phosphor-icons/react'
 import { dernieres24h, ligneFriseSante } from '../domaine/sante'
 import { useMaintenant } from '../hooks/useMaintenant'
 import EditeurSante from './EditeurSante'
 
-const ICONES = { ventoline: Wind, temperature: Thermometer }
-const PASTILLES = { ventoline: 'bg-ventolineclair text-ventoline', temperature: 'bg-tempclair text-temp' }
-const TITRES = { ventoline: 'Ventoline', temperature: 'Température' }
+const ICONES = { ventoline: Wind, doliprane: Pill, temperature: Thermometer }
+const PASTILLES = {
+  ventoline: 'bg-ventolineclair text-ventoline',
+  doliprane: 'bg-doliclair text-doli',
+  temperature: 'bg-tempclair text-temp',
+}
+const TITRES = { ventoline: 'Ventoline', doliprane: 'Doliprane', temperature: 'Température' }
 
 // Les dernières 24 h, dans l'ordre. Toucher une ligne l'ouvre pour la
 // corriger ou la supprimer.

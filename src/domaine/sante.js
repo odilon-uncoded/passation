@@ -7,11 +7,14 @@ import { idEvenement } from './evenements'
 // soustractions, elle ne dit jamais ce qu'il faut donner ni à quel rythme.
 //
 // Schéma d'un événement (collection `ps-sante`, toujours avec l'enfant) :
-// { id, type: 'ventoline' | 'temperature', timestamp, enfantId, deviceId,
-//   bouffees?, degres? }
+// { id, type: 'ventoline' | 'doliprane' | 'temperature', timestamp, enfantId,
+//   deviceId, bouffees?, dose? + unite? (doliprane), degres? }
 
 export const CLE_SANTE = 'ps-sante'
-export const TYPES_SANTE = ['ventoline', 'temperature']
+export const TYPES_SANTE = ['ventoline', 'doliprane', 'temperature']
+
+// Le Doliprane se note dans l'unité de l'ordonnance : mg ou ml.
+export const UNITES_DOSE = ['mg', 'ml']
 
 export const BOUFFEES_RAPIDES = [1, 2, 3, 4, 5, 6]
 export const BOUFFEES_MAX = 20
@@ -31,6 +34,10 @@ export function creerVentoline({ bouffees, ...champs }) {
   return estValideSante({ ...base('ventoline', champs), bouffees })
 }
 
+export function creerDoliprane({ dose, unite, ...champs }) {
+  return estValideSante({ ...base('doliprane', champs), dose, unite })
+}
+
 export function creerTemperature({ degres, ...champs }) {
   return estValideSante({ ...base('temperature', champs), degres })
 }
@@ -47,10 +54,35 @@ export function parseDegres(texte) {
 
 export const formatDegres = (d) => d.toFixed(1).replace('.', ',')
 
+// "250" (mg) ou "5" / "7,5" (ml) vers un nombre, ou null. Bornes de saisie
+// pour écarter une faute de frappe, pas des seuils médicaux.
+export function parseDose(texte, unite) {
+  if (typeof texte !== 'string') return null
+  const t = texte.trim().replace(',', '.')
+  if (unite === 'mg') {
+    if (!/^\d{1,4}$/.test(t)) return null
+    const n = Number(t)
+    return n >= 1 && n <= 2000 ? n : null
+  }
+  if (unite === 'ml') {
+    if (!/^\d{1,2}(\.\d)?$/.test(t)) return null
+    const n = Number(t)
+    return n >= 0.1 && n <= 60 ? n : null
+  }
+  return null
+}
+
+export const formatDose = (dose, unite) => `${String(dose).replace('.', ',')} ${unite}`
+
+export function doseValide(dose, unite) {
+  return typeof dose === 'number' && UNITES_DOSE.includes(unite) && parseDose(String(dose), unite) === dose
+}
+
 export function estValideSante(e) {
   if (!e || typeof e.id !== 'string' || !TYPES_SANTE.includes(e.type)) return null
   if (!Number.isFinite(e.timestamp) || typeof e.enfantId !== 'string' || !e.enfantId) return null
   if (e.type === 'ventoline' && !(Number.isInteger(e.bouffees) && e.bouffees > 0 && e.bouffees <= BOUFFEES_MAX)) return null
+  if (e.type === 'doliprane' && !doseValide(e.dose, e.unite)) return null
   if (e.type === 'temperature' && !(Number.isFinite(e.degres) && e.degres >= DEGRES_MIN && e.degres <= DEGRES_MAX)) return null
   return e
 }
@@ -105,14 +137,17 @@ export const libelleBouffees = (n) => pluriel(n, 'bouffée')
 export function libelleSaisieSante(e) {
   const h = heureCourte(e.timestamp)
   if (e.type === 'ventoline') return `Ventoline ${libelleBouffees(e.bouffees)} à ${h}`
+  if (e.type === 'doliprane') return `Doliprane ${formatDose(e.dose, e.unite)} à ${h}`
   return `Température ${formatDegres(e.degres)} °C à ${h}`
 }
 
 // Une ligne de la frise : l'heure à gauche, ce qui s'est passé à droite.
 export function ligneFriseSante(e, maintenant = Date.now()) {
   const heure = `${jourRelatif(e.timestamp, maintenant)}${heureCourte(e.timestamp)}`
-  const texte =
-    e.type === 'ventoline' ? `Ventoline ${libelleBouffees(e.bouffees)}` : `Température ${formatDegres(e.degres)} °C`
+  let texte
+  if (e.type === 'ventoline') texte = `Ventoline ${libelleBouffees(e.bouffees)}`
+  else if (e.type === 'doliprane') texte = `Doliprane ${formatDose(e.dose, e.unite)}`
+  else texte = `Température ${formatDegres(e.degres)} °C`
   return { heure, texte }
 }
 
@@ -123,6 +158,7 @@ export function valeursInitialesSante(e) {
     heure: heureInput(e.timestamp),
     bouffees: e.bouffees ?? null,
     degres: e.degres != null ? formatDegres(e.degres) : '',
+    dose: e.dose != null ? String(e.dose).replace('.', ',') : '',
   }
 }
 
@@ -130,6 +166,7 @@ export function patchEditionSante(e, v, maintenant = Date.now()) {
   if (!v.heure) return null
   const patch = { timestamp: timestampDepuisHeure(v.heure, maintenant) }
   if (e.type === 'ventoline') patch.bouffees = v.bouffees
+  else if (e.type === 'doliprane') patch.dose = parseDose(v.dose, e.unite)
   else patch.degres = parseDegres(v.degres)
   return estValideSante({ ...e, ...patch }) ? patch : null
 }

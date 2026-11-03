@@ -21,6 +21,8 @@ export default {
         ventolineclair: '#E2F3EA',
         temp: '#B3402A', // 5,7:1 avec du blanc
         tempclair: '#FBE7E1',
+        doli: '#2F5FA3', // 6,4:1 avec du blanc
+        doliclair: '#E4ECF8',
       },
       minHeight: { cible: '56px' },
       height: { cible: '56px' },
