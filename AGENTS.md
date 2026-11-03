@@ -12,7 +12,7 @@ Une passation de 2 minutes, debout, un bébé dans un bras, parfois en plein sol
 
 ## Périmètre v1
 
-Trois écrans au maximum : **Maintenant** (« Depuis le dernier... » et saisie), **Journée** (frise éditable, intervalle moyen entre biberons), **Résumé** (texte lisible à voix haute, « Copier en texte », prénom optionnel).
+Deux écrans : **Maintenant** (« Depuis le dernier... » et saisie), **Journée** (frise éditable, intervalle moyen entre biberons, puis en bas le résumé : texte lisible à voix haute, « Copier en texte », prénom optionnel).
 
 **Hors périmètre, à ne pas proposer** : comptes, synchro multi-appareils, dictée vocale, notifications, courbes de croissance, plusieurs enfants, partage avec la crèche, backend, Airtable.
 
@@ -25,8 +25,6 @@ Toutes le 2026-10-21, avec Odilon.
 - **Selle** : trois valeurs rangées par consistance, Liquide, Molle, Moulée (`liquide`, `molle`, `moulee`). Jamais « normale », qui sous-entend une norme.
 - **Sommeil, pas sieste** : un seul type couvre les siestes et la nuit, qu'on raconte aussi au dépôt du matin. Aucune distinction nuit/sieste dans l'app.
 - **La journée commence à minuit.** Un sommeil commencé la veille et qui déborde sur aujourd'hui en fait partie (« hier 20h10 à 7h05 »).
-- **Interrupteur Maison | Crèche**, qui reste dans sa position. Il fixe la `source` des saisies. En Maison, la saisie vaut « maintenant » et un bandeau propose environ 5 s Annuler et les pastilles « il y a 15 / 30 / 60 min ». En Crèche, l'heure est demandée avant d'enregistrer, et un sommeil se saisit avec début et fin d'un coup.
-- **Champs d'heure vides à l'ouverture**, bouton Enregistrer grisé tant qu'ils ne sont pas remplis, pour ne jamais enregistrer une valeur pré-remplie par erreur.
 - **Biberon de quantité inconnue** : `quantite: null`, bouton « ? ».
 - **L'export CSV n'a pas de bouton en v1**, seulement la fonction testée.
 - **Le résumé copié n'indique pas la source** (maison ou crèche), pour garder le texte court.
@@ -37,13 +35,26 @@ Toutes le 2026-10-21, avec Odilon.
 - **Frise de la Journée** : aujourd'hui seulement (depuis minuit, nuit d'hier comprise). Toucher une ligne ouvre l'édition, pré-remplie puisqu'on corrige une saisie existante (`edition.js`). Un sommeil terminé ne peut pas redevenir en cours. Supprimer demande un second tap.
 - **Prénom** : clé `ps-prenom`, saisi sur l'écran Résumé.
 
+### Révision du 2026-11-03 (saisie plus fluide)
+
+Décidée avec Odilon : la saisie à la crèche était trop longue (interrupteur, panneau, heure, Enregistrer).
+
+- **Plus d'interrupteur Maison | Crèche.** Un seul mode. Le champ `source` reste dans le schéma et vaut toujours `maison` pour les nouvelles saisies (les anciennes `creche` restent valides, l'export CSV est inchangé).
+- **Deux gros boutons : Biberon et Sommeil.** Selle est optionnelle : un petit lien « Noter une selle ».
+- **Biberon** : l'heure est toujours visible en haut du panneau, « Maintenant » choisi d'office. Avec « Maintenant », la quantité enregistre tout de suite (bandeau Annuler et correction d'heure). Avec « il y a 15 / 30 / 1 h » ou « Autre heure », un récapitulatif apparaît et rien n'est enregistré avant « Confirmer ». Cette règle remplace l'ancienne (champs d'heure vides, Enregistrer grisé), jugée trop lourde.
+- **Sommeil** : « Sommeil » ouvre un panneau avec « Il dort maintenant » (un tap, bandeau), ou « De ... à ... » avec récapitulatif et durée, à confirmer. « De » seul crée un sommeil en cours depuis cette heure. Un sommeil en cours se termine avec « Réveil » en un tap, comme avant.
+- **Règle générale** : une heure saisie à la main passe toujours par un récapitulatif à confirmer. Une saisie « maintenant » reste en 2 taps.
+- **Journée et Résumé fusionnés.** La frise, puis « Résumé à copier » en dessous.
+- **Sommeil non clôturé** : « Copier en texte » avec un sommeil encore ouvert demande « Copier quand même ? » (la durée copiée serait fausse). Aucun seuil de durée : une nuit est un sommeil comme un autre.
+- Panneaux de saisie plafonnés à 58 % de la hauteur, la zone des choix défile, le récapitulatif reste visible. Boutons Biberon / Sommeil réduits quand un panneau est ouvert, pour tenir sur un iPhone SE.
+
 ## Données et confidentialité
 
 Les données concernent un mineur.
 
 - **Local-first** : tout reste sur l'appareil, en localStorage. Aucun serveur, aucun traceur, aucun CDN, polices système.
 - Ne collecter que ce qui est affiché. Le prénom est optionnel, dans sa propre clé, et ne figure jamais dans un événement ni dans l'export.
-- Clés préfixées `ps-`. `ps-evenements` porte la collection, `ps-device-id` l'identifiant d'appareil, `ps-source` la position de l'interrupteur, `ps-prenom` le prénom.
+- Clés préfixées `ps-`. `ps-evenements` porte la collection, `ps-device-id` l'identifiant d'appareil, `ps-source` (ancienne clé de l'interrupteur, plus utilisée), `ps-prenom` le prénom.
 - **Rétention 7 jours, appliquée à la lecture seulement** (`evenementsConserves`). Jamais d'écriture destructive depuis un effet.
 - L'export CSV n'inclut l'identifiant d'appareil que sur demande explicite (`avecDeviceId`).
 - Sur iOS, l'app doit être installée sur l'écran d'accueil : dans un simple onglet Safari, le stockage peut être effacé après 7 jours sans visite.
@@ -51,7 +62,7 @@ Les données concernent un mineur.
 ### Schéma d'un événement
 
 ```js
-{ id, type: 'biberon' | 'selle' | 'sommeil', timestamp, fin?, quantite?, selleType?, source: 'maison' | 'creche', deviceId }
+{ id, type: 'biberon' | 'selle' | 'sommeil', timestamp, fin?, quantite?, selleType?, source: 'maison' | 'creche' (toujours 'maison' depuis 2026-11-03), deviceId }
 ```
 
 Un sommeil sans `fin` est en cours. Il n'y en a qu'un à la fois.
@@ -95,9 +106,9 @@ Les tests doivent passer quel que soit le fuseau de la machine : les dates de te
 
 ## À suivre
 
-Points ouverts au 2026-10-21. Les retirer une fois tranchés, et reporter la décision plus haut.
+Points ouverts au 2026-11-03. Les retirer une fois tranchés, et reporter la décision plus haut.
 
-- **Hors ligne à la crèche (prioritaire)** : le 2026-10-21, l'app ne s'est pas ouverte sans réseau. Le service worker fonctionne dans Chromium, coupé du réseau, sur le site en ligne. Piste principale, non confirmée : l'app installée sur l'iPhone n'avait jamais été lancée avec du réseau, ou elle a été ouverte dans Safari. En attente des réponses d'Odilon (icône ou Safari, déjà lancée avant, ce qui s'affichait). Proposés, pas encore validés : un signe « Prête hors ligne » dans l'app, un test sous WebKit avec Playwright.
+- **Hors ligne** : résolu, l'app s'ouvre hors ligne une fois lancée une première fois avec du réseau (confirmé par Odilon le 2026-11-03).
 - **CSP de `public/_headers`** : ajoutée sans avoir été annoncée. À garder ou à retirer, selon Odilon.
 - **Rien n'a été testé sur un vrai iPhone** : roue des heures, copie du résumé, usage d'une main, lisibilité au soleil, icône sur l'écran d'accueil.
-- **Hypothèses faibles signalées, non tranchées** : la frise ne montre qu'aujourd'hui. La source n'apparaît pas dans la frise. Toucher l'onglet Journée ne ferme pas l'édition. Le mode Crèche ne permet pas de saisir un sommeil en cours. L'interrupteur reste dans sa position d'une ouverture à l'autre. L'icône Baby pour Selle. Les libellés « dort depuis » et « réveil il y a ». « moins d'une minute » passe sur deux lignes.
+- **Hypothèses faibles signalées, non tranchées** : la frise ne montre qu'aujourd'hui. La source n'apparaît pas dans la frise. Toucher l'onglet Journée ne ferme pas l'édition. L'icône Baby pour Selle. Les libellés « dort depuis » et « réveil il y a ». « moins d'une minute » passe sur deux lignes.

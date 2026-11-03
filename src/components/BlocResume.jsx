@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Copy, Check } from '@phosphor-icons/react'
 import { texteResume } from '../domaine/resume'
+import { sommeilEnCours } from '../domaine/journee'
 import { useMaintenant } from '../hooks/useMaintenant'
 
 // Le presse-papiers moderne, et l'ancienne méthode pour les navigateurs qui
@@ -26,16 +27,27 @@ async function copier(texte) {
 
 // Le texte de la journée, assez gros pour être lu à voix haute, et le bouton
 // pour l'envoyer à l'autre parent. Le prénom est facultatif et reste ici.
-export default function EcranResume({ items, prenom, onPrenom }) {
+// Si un sommeil n'est pas clôturé, la copie demande d'abord confirmation :
+// la durée affichée serait fausse.
+export default function BlocResume({ items, prenom, onPrenom }) {
   const maintenant = useMaintenant()
   const [etat, setEtat] = useState(null) // null, 'copie', 'echec'
+  const [avertir, setAvertir] = useState(false)
+  const ouvert = sommeilEnCours(items, maintenant)
   const texte = texteResume(items, maintenant, prenom)
 
+  const lancerCopie = async () => {
+    setAvertir(false)
+    const ok = await copier(texte)
+    setEtat(ok ? 'copie' : 'echec')
+    if (ok) setTimeout(() => setEtat(null), 3000)
+  }
+
   return (
-    <section aria-labelledby="resume-titre" className="flex flex-col gap-5 pb-4">
-      <h1 id="resume-titre" className="sr-only">
-        Résumé
-      </h1>
+    <section aria-labelledby="resume-titre" className="flex flex-col gap-5 pb-4 border-t-2 border-filet pt-4">
+      <h2 id="resume-titre" className="text-lg font-semibold text-doux">
+        Résumé à copier
+      </h2>
       <div aria-label="Texte du résumé" className="text-2xl leading-snug flex flex-col gap-3">
         {texte.split('\n').map((ligne, i) => (
           <p key={i} className={i === 0 ? 'font-bold' : ''}>
@@ -45,16 +57,25 @@ export default function EcranResume({ items, prenom, onPrenom }) {
       </div>
       <button
         type="button"
-        onClick={async () => {
-          const ok = await copier(texte)
-          setEtat(ok ? 'copie' : 'echec')
-          if (ok) setTimeout(() => setEtat(null), 3000)
-        }}
+        onClick={() => (ouvert ? setAvertir(true) : lancerCopie())}
         className="min-h-cible rounded-lg bg-encre text-fond text-lg font-semibold flex items-center justify-center gap-2"
       >
         {etat === 'copie' ? <Check size={24} weight="bold" /> : <Copy size={24} weight="bold" />}
         {etat === 'copie' ? 'Copié' : 'Copier en texte'}
       </button>
+      {avertir && (
+        <div role="alert" className="rounded-lg border-2 border-encre p-3 flex flex-col gap-3">
+          <p className="text-lg font-semibold">Un sommeil est encore ouvert. La durée copiée sera fausse. Copier quand même ?</p>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => setAvertir(false)} className="min-h-cible rounded-lg border-2 border-encre font-semibold">
+              Non, je corrige
+            </button>
+            <button type="button" onClick={lancerCopie} className="min-h-cible rounded-lg bg-encre text-fond font-semibold">
+              Copier quand même
+            </button>
+          </div>
+        </div>
+      )}
       {etat === 'echec' && <p role="alert">La copie n'a pas marché. Sélectionne le texte à la main.</p>}
       <div className="flex flex-col gap-2">
         <label htmlFor="prenom" className="font-semibold">

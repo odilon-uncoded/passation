@@ -80,13 +80,13 @@ describe('Journée', () => {
   })
 })
 
-describe('Résumé', () => {
+describe('Résumé (en bas de la Journée)', () => {
   it('affiche le texte de la journée et le copie', async () => {
     const writeText = vi.fn().mockResolvedValue()
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     semer([ev({ type: 'biberon', timestamp: at(21, 8, 10), quantite: 120, source: 'creche' })])
     render(<App />)
-    tap('Résumé')
+    tap('Journée')
     expect(screen.getByText('Biberons : 8h10 (120 ml).')).toBeInTheDocument()
     await act(async () => tap('Copier en texte'))
     expect(writeText).toHaveBeenCalledWith(
@@ -96,10 +96,35 @@ describe('Résumé', () => {
     expect(screen.getByRole('button', { name: 'Copié' })).toBeInTheDocument()
   })
 
+  it('un sommeil ouvert : la copie demande confirmation', async () => {
+    const writeText = vi.fn().mockResolvedValue()
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    semer([ev({ type: 'sommeil', timestamp: at(21, 14, 0) })])
+    render(<App />)
+    tap('Journée')
+    await act(async () => tap('Copier en texte'))
+    expect(writeText).not.toHaveBeenCalled()
+    expect(screen.getByRole('alert')).toHaveTextContent('Un sommeil est encore ouvert')
+    await act(async () => tap('Copier quand même'))
+    expect(writeText).toHaveBeenCalledTimes(1)
+  })
+
+  it('un sommeil ouvert : « Non, je corrige » ne copie rien', async () => {
+    const writeText = vi.fn().mockResolvedValue()
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    semer([ev({ type: 'sommeil', timestamp: at(21, 14, 0) })])
+    render(<App />)
+    tap('Journée')
+    await act(async () => tap('Copier en texte'))
+    tap('Non, je corrige')
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(writeText).not.toHaveBeenCalled()
+  })
+
   it('le prénom reste dans sa clé, hors des événements et de l’export', () => {
     semer([ev({ type: 'biberon', timestamp: at(21, 8, 10), quantite: 120 })])
     const { unmount } = render(<App />)
-    tap('Résumé')
+    tap('Journée')
     fireEvent.change(screen.getByLabelText('Prénom (facultatif)'), { target: { value: 'Léa' } })
     expect(screen.getByText('Léa, mercredi 21 octobre')).toBeInTheDocument()
     expect(localStorage.getItem('ps-prenom')).toBe('Léa')
@@ -107,7 +132,7 @@ describe('Résumé', () => {
     expect(exportCsv(stocke())).not.toMatch(/Léa/)
     unmount()
     render(<App />)
-    tap('Résumé')
+    tap('Journée')
     expect(screen.getByLabelText('Prénom (facultatif)')).toHaveValue('Léa')
   })
 })

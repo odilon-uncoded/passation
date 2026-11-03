@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, act } from '@testing-library/react'
+import { render, screen, fireEvent, act, within } from '@testing-library/react'
 import App from '../App'
 import { CLE_EVENEMENTS } from '../domaine/evenements'
 import { DUREE_BANDEAU } from './Bandeau'
@@ -14,7 +14,7 @@ beforeEach(() => {
 })
 afterEach(() => vi.useRealTimers())
 
-describe('mode Maison', () => {
+describe('saisie', () => {
   it('Biberon puis 120 : enregistré maintenant, en deux taps', () => {
     render(<App />)
     tap('Biberon')
@@ -42,7 +42,7 @@ describe('mode Maison', () => {
 
   it('Selle puis Molle', () => {
     render(<App />)
-    tap('Selle')
+    tap('Noter une selle')
     tap('Molle')
     expect(stocke()[0]).toMatchObject({ type: 'selle', selleType: 'molle' })
   })
@@ -59,6 +59,7 @@ describe('mode Maison', () => {
   it("ouvrir un panneau ferme le bandeau de la saisie précédente", () => {
     render(<App />)
     tap('Sommeil')
+    tap('Il dort maintenant')
     tap('Biberon')
     expect(screen.queryByRole('status')).toBeNull()
     expect(stocke()).toHaveLength(1)
@@ -66,7 +67,7 @@ describe('mode Maison', () => {
 
   it('le bandeau se ferme seul après 5 s, la saisie reste', () => {
     render(<App />)
-    tap('Selle')
+    tap('Noter une selle')
     tap('Liquide')
     avancer(DUREE_BANDEAU - 100)
     expect(screen.getByRole('status')).toBeInTheDocument()
@@ -77,7 +78,7 @@ describe('mode Maison', () => {
 
   it('toucher le bandeau relance le délai', () => {
     render(<App />)
-    tap('Selle')
+    tap('Noter une selle')
     tap('Liquide')
     avancer(4000)
     fireEvent.pointerDown(screen.getByRole('status'))
@@ -108,6 +109,7 @@ describe('mode Maison', () => {
   it('Sommeil puis Réveil, un tap chacun', () => {
     render(<App />)
     tap('Sommeil')
+    tap('Il dort maintenant')
     expect(stocke()[0]).toMatchObject({ type: 'sommeil', timestamp: at(21, 17, 0) })
     expect(stocke()[0]).not.toHaveProperty('fin')
     vi.setSystemTime(at(21, 18, 15))
@@ -120,6 +122,7 @@ describe('mode Maison', () => {
   it('annuler un réveil remet le sommeil en cours', () => {
     render(<App />)
     tap('Sommeil')
+    tap('Il dort maintenant')
     vi.setSystemTime(at(21, 18, 0))
     tap('Réveil')
     tap('Annuler')
@@ -130,6 +133,7 @@ describe('mode Maison', () => {
   it('une pastille qui placerait le réveil avant l’endormissement est grisée', () => {
     render(<App />)
     tap('Sommeil')
+    tap('Il dort maintenant')
     vi.setSystemTime(at(21, 17, 20))
     tap('Réveil')
     expect(screen.getByRole('button', { name: '15 min' })).toBeEnabled()
@@ -137,68 +141,78 @@ describe('mode Maison', () => {
   })
 })
 
-describe('mode Crèche', () => {
-  const passerEnCreche = () => fireEvent.click(screen.getByRole('radio', { name: 'Crèche' }))
-
-  it("l'interrupteur reste dans sa position", () => {
-    const { unmount } = render(<App />)
-    passerEnCreche()
-    unmount()
+describe('biberon à une autre heure', () => {
+  it('Maintenant est choisi d’office et visible', () => {
     render(<App />)
-    expect(screen.getByRole('radio', { name: 'Crèche' })).toHaveAttribute('aria-checked', 'true')
+    tap('Biberon')
+    const panneau = within(screen.getByRole('region', { name: 'Biberon' }))
+    expect(panneau.getByRole('button', { name: 'Maintenant' })).toHaveAttribute('aria-pressed', 'true')
   })
 
-  it("un biberon demande l'heure : Enregistrer grisé tant qu'elle manque", () => {
+  it('une heure choisie : rien n’est enregistré avant Confirmer, avec un récapitulatif', () => {
     render(<App />)
-    passerEnCreche()
     tap('Biberon')
+    tap('30 min')
     tap('150')
     expect(stocke()).toEqual([])
-    expect(screen.getByRole('button', { name: 'Enregistrer' })).toBeDisabled()
-    fireEvent.change(screen.getByLabelText('À'), { target: { value: '11:40' } })
-    tap('Enregistrer')
-    expect(stocke()[0]).toMatchObject({ quantite: 150, timestamp: at(21, 11, 40), source: 'creche' })
+    expect(screen.getByLabelText('Récapitulatif')).toHaveTextContent('Biberon 150 ml à 16h30')
+    tap('Confirmer')
+    expect(stocke()[0]).toMatchObject({ type: 'biberon', quantite: 150, timestamp: at(21, 16, 30), source: 'maison' })
+    expect(screen.queryByRole('button', { name: 'Autre heure' })).toBeNull()
   })
 
-  it('le champ heure est vide à l’ouverture', () => {
+  it('Autre heure : Confirmer grisé tant que l’heure ou la quantité manque', () => {
     render(<App />)
-    passerEnCreche()
-    tap('Selle')
-    expect(screen.getByLabelText('À')).toHaveValue('')
+    tap('Biberon')
+    tap('Autre heure')
+    tap('120')
+    expect(screen.getByRole('button', { name: 'Confirmer' })).toBeDisabled()
+    fireEvent.change(screen.getByLabelText('Heure'), { target: { value: '13:30' } })
+    expect(screen.getByLabelText('Récapitulatif')).toHaveTextContent('Biberon 120 ml à 13h30')
+    tap('Confirmer')
+    expect(stocke()[0]).toMatchObject({ quantite: 120, timestamp: at(21, 13, 30) })
   })
 
-  it("la pastille remplit l'heure", () => {
+  it('revenir à Maintenant remet l’enregistrement immédiat', () => {
     render(<App />)
-    passerEnCreche()
-    tap('Selle')
-    tap('Moulée')
+    tap('Biberon')
     tap('1 h')
-    tap('Enregistrer')
-    expect(stocke()[0]).toMatchObject({ selleType: 'moulee', timestamp: at(21, 16, 0), source: 'creche' })
+    tap('90')
+    fireEvent.click(within(screen.getByRole('region', { name: 'Biberon' })).getByRole('button', { name: 'Maintenant' }))
+    expect(screen.queryByLabelText('Récapitulatif')).toBeNull()
+    tap('120')
+    expect(stocke()).toHaveLength(1)
+    expect(stocke()[0]).toMatchObject({ quantite: 120, timestamp: at(21, 17, 0) })
   })
+})
 
-  it('un sommeil se saisit avec De et À, vides au départ', () => {
+describe('sommeil raconté après coup', () => {
+  it('de 16h à 17h30 : récapitulatif avec la durée, enregistré à la confirmation', () => {
     render(<App />)
-    passerEnCreche()
     tap('Sommeil')
     expect(screen.getByLabelText('De')).toHaveValue('')
     fireEvent.change(screen.getByLabelText('De'), { target: { value: '13:00' } })
-    expect(screen.getByRole('button', { name: 'Enregistrer' })).toBeDisabled()
     fireEvent.change(screen.getByLabelText('À'), { target: { value: '14:30' } })
-    tap('Enregistrer')
+    expect(stocke()).toEqual([])
+    expect(screen.getByLabelText('Récapitulatif')).toHaveTextContent('Sommeil de 13h00 à 14h30 (1 h 30)')
+    tap('Confirmer')
     expect(stocke()[0]).toMatchObject({ type: 'sommeil', timestamp: at(21, 13, 0), fin: at(21, 14, 30) })
-    expect(screen.getByRole('status')).toHaveTextContent('Sommeil de 13h00 à 14h30')
   })
 
-  it("le bandeau n'offre qu'Annuler, l'heure ayant été choisie", () => {
+  it('sans fin : un sommeil en cours depuis l’heure donnée', () => {
     render(<App />)
-    passerEnCreche()
-    tap('Selle')
-    tap('Molle')
-    tap('15 min')
-    tap('Enregistrer')
-    expect(screen.queryByRole('button', { name: 'Autre heure' })).toBeNull()
-    tap('Annuler')
-    expect(stocke()).toEqual([])
+    tap('Sommeil')
+    fireEvent.change(screen.getByLabelText('De'), { target: { value: '15:00' } })
+    expect(screen.getByLabelText('Récapitulatif')).toHaveTextContent('Sommeil depuis 15h00, en cours')
+    tap('Confirmer')
+    expect(stocke()[0]).toMatchObject({ type: 'sommeil', timestamp: at(21, 15, 0) })
+    expect(stocke()[0]).not.toHaveProperty('fin')
+    expect(screen.getByRole('button', { name: 'Réveil' })).toBeInTheDocument()
+  })
+
+  it('Confirmer grisé sans heure de début', () => {
+    render(<App />)
+    tap('Sommeil')
+    expect(screen.getByRole('button', { name: 'Confirmer' })).toBeDisabled()
   })
 })

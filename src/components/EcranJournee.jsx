@@ -5,13 +5,14 @@ import { ligneFrise } from '../domaine/libelles'
 import { formatDuree } from '../domaine/temps'
 import { useMaintenant } from '../hooks/useMaintenant'
 import EditeurEvenement from './EditeurEvenement'
+import BlocResume from './BlocResume'
 
 const ICONES = { biberon: Drop, selle: Baby, sommeil: Moon }
 const TITRES = { biberon: 'Biberon', selle: 'Selle', sommeil: 'Sommeil' }
 
 // La journée depuis minuit, dans l'ordre. Toucher une ligne l'ouvre pour la
-// corriger ou la supprimer.
-export default function EcranJournee({ items, actions }) {
+// corriger ou la supprimer. En bas, le résumé à copier pour l'autre parent.
+export default function EcranJournee({ items, actions, prenom, onPrenom }) {
   const maintenant = useMaintenant()
   const [edite, setEdite] = useState(null)
   const jour = evenementsDuJour(items, maintenant)
@@ -81,6 +82,7 @@ export default function EcranJournee({ items, actions }) {
           })}
         </ol>
       )}
+      <BlocResume items={items} prenom={prenom} onPrenom={onPrenom} />
     </section>
   )
 }

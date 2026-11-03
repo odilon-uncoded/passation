@@ -31,6 +31,7 @@ describe('Depuis le dernier...', () => {
   it('se met à jour chaque minute', () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'Sommeil' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Il dort maintenant' }))
     expect(ligne('Sommeil')).toHaveTextContent("dort depuis moins d'une minute")
     avancer(60 * 1000)
     expect(ligne('Sommeil')).toHaveTextContent('dort depuis 1 min')
