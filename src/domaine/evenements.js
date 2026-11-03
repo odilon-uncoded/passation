@@ -1,5 +1,8 @@
 // Schéma d'un événement, pensé pour être exporté tel quel :
-// { id, type, timestamp, fin?, quantite?, selleType?, source, deviceId }
+// { id, type, timestamp, fin?, quantite?, selleType?, source, deviceId, enfantId? }
+//
+// `enfantId` n'existe que pour les enfants suivants : les saisies du premier
+// enfant n'en ont pas, comme avant l'arrivée des enfants.
 //
 // - Biberon : `quantite` en ml, ou null quand on ne la connaît pas ("?").
 // - Selle : `selleType` parmi SELLE_TYPES.
@@ -24,8 +27,10 @@ export const CLE_EVENEMENTS = 'ps-evenements'
 // identifiants distincts.
 export const idEvenement = (ts) => `${ts}-${Math.random().toString(36).slice(2, 8)}`
 
-function base(type, { timestamp, source, deviceId }) {
-  return { id: idEvenement(timestamp), type, timestamp, source, deviceId }
+function base(type, { timestamp, source, deviceId, enfantId }) {
+  const e = { id: idEvenement(timestamp), type, timestamp, source, deviceId }
+  if (enfantId) e.enfantId = enfantId
+  return e
 }
 
 export function creerBiberon({ quantite = null, ...champs }) {

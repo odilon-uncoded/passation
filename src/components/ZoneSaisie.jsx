@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Drop, Moon, Sun, X } from '@phosphor-icons/react'
+import { Baby, Drop, Moon, Sun, X } from '@phosphor-icons/react'
 import { creerBiberon, creerSelle, creerSommeil } from '../domaine/evenements'
 import { sommeilEnCours } from '../domaine/journee'
 import { annulationAjout, annulationModif, annuler } from '../domaine/annulation'
@@ -22,7 +22,7 @@ const POINTS = { biberon: 'bg-canard', selle: 'bg-selle', sommeil: 'bg-sommeil' 
 // corriger.
 const SOURCE = 'maison'
 
-export default function ZoneSaisie({ items, actions, deviceId }) {
+export default function ZoneSaisie({ items, actions, deviceId, enfantId, actifs = ['biberon', 'sommeil', 'selle'] }) {
   const [ouvert, setOuvert] = useState(null)
   const [bandeau, setBandeau] = useState(null)
   const enCours = sommeilEnCours(items)
@@ -42,7 +42,7 @@ export default function ZoneSaisie({ items, actions, deviceId }) {
     setBandeau({ id: enCours.id, champ: 'fin', reglable: true, annulation })
   }
 
-  const champsCommuns = () => ({ source: SOURCE, deviceId, timestamp: Date.now() })
+  const champsCommuns = () => ({ source: SOURCE, deviceId, enfantId, timestamp: Date.now() })
 
   const toucher = (type) => {
     // Un sommeil en cours : « Réveil » en un tap, comme avant.
@@ -59,6 +59,9 @@ export default function ZoneSaisie({ items, actions, deviceId }) {
 
   const evenementBandeau = bandeau && items.find((e) => e.id === bandeau.id)
   const libelleSommeil = enCours ? 'Réveil' : 'Sommeil'
+  const aBiberon = actifs.includes('biberon')
+  const aSommeil = actifs.includes('sommeil')
+  const aSelle = actifs.includes('selle')
 
   return (
     <div className="flex flex-col gap-3 px-4 pt-3 pb-3 bg-fond rounded-t-3xl border-t-2 border-x-2 border-filet shadow-[0_-10px_30px_rgba(20,35,46,0.08)]">
@@ -97,7 +100,7 @@ export default function ZoneSaisie({ items, actions, deviceId }) {
             <SaisieBiberon
               onMaintenant={(quantite) => ajouter(creerBiberon({ ...champsCommuns(), quantite }), true)}
               onEnregistrer={(quantite, timestamp) =>
-                ajouter(creerBiberon({ source: SOURCE, deviceId, timestamp, quantite }), false)
+                ajouter(creerBiberon({ source: SOURCE, deviceId, enfantId, timestamp, quantite }), false)
               }
             />
           )}
@@ -107,32 +110,58 @@ export default function ZoneSaisie({ items, actions, deviceId }) {
           {ouvert === 'sommeil' && (
             <SaisieSommeil
               onMaintenant={() => ajouter(creerSommeil(champsCommuns()), true)}
-              onEnregistrer={(champs) => ajouter(creerSommeil({ source: SOURCE, deviceId, ...champs }), false)}
+              onEnregistrer={(champs) => ajouter(creerSommeil({ source: SOURCE, deviceId, enfantId, ...champs }), false)}
             />
           )}
         </section>
       )}
 
-      <div className="grid grid-cols-2 gap-2">
-        <BoutonType teinte="canard" libelle="Biberon" Icone={Drop} actif={ouvert === 'biberon'} compact={!!ouvert} onClick={() => toucher('biberon')} />
-        <BoutonType
-          teinte="sommeil"
-          libelle={libelleSommeil}
-          Icone={libelleSommeil === 'Réveil' ? Sun : Moon}
-          actif={ouvert === 'sommeil'}
-          compact={!!ouvert}
-          onClick={() => toucher('sommeil')}
-        />
-      </div>
+      {(aBiberon || aSommeil) && (
+        <div className={`grid gap-2 ${aBiberon && aSommeil ? 'grid-cols-2' : 'grid-cols-1'}`}>
+          {aBiberon && (
+            <BoutonType
+              teinte="canard"
+              libelle="Biberon"
+              Icone={Drop}
+              actif={ouvert === 'biberon'}
+              compact={!!ouvert}
+              onClick={() => toucher('biberon')}
+            />
+          )}
+          {aSommeil && (
+            <BoutonType
+              teinte="sommeil"
+              libelle={libelleSommeil}
+              Icone={libelleSommeil === 'Réveil' ? Sun : Moon}
+              actif={ouvert === 'sommeil'}
+              compact={!!ouvert}
+              onClick={() => toucher('sommeil')}
+            />
+          )}
+        </div>
+      )}
 
-      <button
-        type="button"
-        onClick={() => toucher('selle')}
-        aria-pressed={ouvert === 'selle'}
-        className="self-center min-h-cible px-4 rounded-full text-doux font-medium underline underline-offset-4"
-      >
-        Noter une selle
-      </button>
+      {aSelle && (aBiberon || aSommeil) && (
+        <button
+          type="button"
+          onClick={() => toucher('selle')}
+          aria-pressed={ouvert === 'selle'}
+          className="self-center min-h-cible px-4 rounded-full text-doux font-medium underline underline-offset-4"
+        >
+          Noter une selle
+        </button>
+      )}
+
+      {aSelle && !aBiberon && !aSommeil && (
+        <BoutonType
+          teinte="selle"
+          libelle="Selle"
+          Icone={Baby}
+          actif={ouvert === 'selle'}
+          compact={!!ouvert}
+          onClick={() => toucher('selle')}
+        />
+      )}
     </div>
   )
 }
@@ -145,6 +174,10 @@ const TEINTES = {
   sommeil: {
     plein: 'bg-sommeil text-white border-sommeil',
     ouvert: 'bg-sommeilclair text-sommeil border-sommeil',
+  },
+  selle: {
+    plein: 'bg-selle text-white border-selle',
+    ouvert: 'bg-selleclair text-selle border-selle',
   },
 }
 

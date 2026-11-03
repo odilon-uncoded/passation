@@ -12,9 +12,9 @@ Une passation de 2 minutes, debout, un bébé dans un bras, parfois en plein sol
 
 ## Périmètre v1
 
-Deux écrans : **Maintenant** (« Depuis le dernier... » et saisie), **Journée** (frise éditable, intervalle moyen entre biberons, puis en bas le résumé : texte lisible à voix haute, « Copier en texte », prénom optionnel).
+Un accueil, puis par enfant un module (pour l'instant **Passation**) à deux écrans : **Maintenant** (« Depuis le dernier... » et saisie), **Journée** (frise éditable, intervalle moyen entre biberons, puis en bas le résumé : texte lisible à voix haute, « Copier en texte »). Le prénom est facultatif, dans la fiche de l'enfant.
 
-**Hors périmètre, à ne pas proposer** : comptes, synchro multi-appareils, dictée vocale, notifications, courbes de croissance, plusieurs enfants, partage avec la crèche, backend, Airtable.
+**Hors périmètre, à ne pas proposer** : comptes, synchro multi-appareils, dictée vocale, notifications, courbes de croissance, partage avec la crèche, backend, Airtable. (« Plusieurs enfants » est sorti du hors-périmètre le 2026-11-03, voir plus bas.)
 
 **Méthode** : petites tranches livrables, validées une à une par Odilon. Avant tout ajout non demandé, le dire et attendre. Si une hypothèse est faible, le dire.
 
@@ -33,7 +33,7 @@ Toutes le 2026-10-21, avec Odilon.
 - **« Depuis le dernier... »** : une ligne par type, la durée en gros (« il y a 2 h 10 », « dort depuis 45 min », « réveil il y a 1 h 20 »), l'heure exacte en dessous. Rafraîchi chaque minute et au retour au premier plan (`useMaintenant`).
 - **Trois onglets en bas**, l'app s'ouvre toujours sur Maintenant. La saisie n'existe que sur Maintenant.
 - **Frise de la Journée** : aujourd'hui seulement (depuis minuit, nuit d'hier comprise). Toucher une ligne ouvre l'édition, pré-remplie puisqu'on corrige une saisie existante (`edition.js`). Un sommeil terminé ne peut pas redevenir en cours. Supprimer demande un second tap.
-- **Prénom** : clé `ps-prenom`, saisi sur l'écran Résumé.
+- **Prénom** : dans la fiche de l'enfant (`ps-enfants`), plus sur l'écran Résumé.
 
 ### Révision du 2026-11-03 (saisie plus fluide)
 
@@ -57,13 +57,25 @@ Décidée avec Odilon : la saisie à la crèche était trop longue (interrupteur
 - Un appui enfonce légèrement le bouton (`scale(0.97)`), désactivé pour qui préfère moins de mouvement. Anneau de focus visible.
 - Toujours des polices système, aucune ressource externe.
 
+### Enfants, accueil et onboarding (2026-11-03)
+
+Décidés avec Odilon. Le module Médicaments (Ventoline, Doliprane, température) vient après, par tranches.
+
+- **L'app s'ouvre sur l'accueil** (« Qui suit-on ? »), qui remplace « l'app s'ouvre toujours sur Maintenant ». Un gros bouton **Reprendre : enfant · module** ramène au dernier endroit utilisé (`ps-reprise`), pour garder la saisie rapide à la crèche. Il disparaît si l'enfant ou le module n'existe plus.
+- **Un enfant = un prénom (facultatif) + les suivis qu'on active** (`ps-enfants`, schéma `{ id, prenom, items, creeLe }`). Un onboarding (première ouverture, « Ajouter un enfant », roue crantée pour modifier) fait choisir les suivis : chaque enfant n'a que ce dont il a besoin. Un suivi désactivé n'apparaît nulle part (boutons, « Depuis le dernier... », résumé).
+- **Modules** : Passation (biberon, sommeil, selle) existe. Si un enfant n'a qu'un module, un tap sur lui l'ouvre directement. Le catalogue `ITEMS` et `MODULES` est dans `src/domaine/enfants.js`.
+- **Migration sans perte** : quelqu'un qui a déjà des saisies ou un prénom devient le premier enfant (`enfant-1`, avec ses saisies). Ses événements ne bougent pas et n'ont toujours pas d'`enfantId`. Seuls les événements des enfants suivants portent `enfantId`.
+- **Le prénom vit dans la fiche de l'enfant**, jamais dans un événement ni dans l'export. Sans prénom : « Bébé » pour le premier, « Enfant 2 » ensuite. Le code et le dépôt sont publics : aucun prénom, aucune donnée de santé dedans.
+- **Pas de suppression d'enfant pour l'instant** : elle effacerait ses saisies.
+- **L'export CSV** ne distingue pas les enfants : à adapter (colonne `enfantId`) avant d'exposer un bouton d'export.
+
 ## Données et confidentialité
 
 Les données concernent un mineur.
 
 - **Local-first** : tout reste sur l'appareil, en localStorage. Aucun serveur, aucun traceur, aucun CDN, polices système.
 - Ne collecter que ce qui est affiché. Le prénom est optionnel, dans sa propre clé, et ne figure jamais dans un événement ni dans l'export.
-- Clés préfixées `ps-`. `ps-evenements` porte la collection, `ps-device-id` l'identifiant d'appareil, `ps-source` (ancienne clé de l'interrupteur, plus utilisée), `ps-prenom` le prénom.
+- Clés préfixées `ps-`. `ps-enfants` porte les enfants et leurs suivis, `ps-reprise` le dernier endroit ouvert, `ps-evenements` la collection d'événements, `ps-device-id` l'identifiant d'appareil. `ps-source` (ancienne clé de l'interrupteur) et `ps-prenom` (repris une fois à la migration) ne sont plus utilisées.
 - **Rétention 7 jours, appliquée à la lecture seulement** (`evenementsConserves`). Jamais d'écriture destructive depuis un effet.
 - L'export CSV n'inclut l'identifiant d'appareil que sur demande explicite (`avecDeviceId`).
 - Sur iOS, l'app doit être installée sur l'écran d'accueil : dans un simple onglet Safari, le stockage peut être effacé après 7 jours sans visite.

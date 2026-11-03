@@ -37,4 +37,11 @@ describe('texteResume', () => {
     expect(texte).toContain('Biberons : 14h00.')
     expect(texte).toContain('Sommeil : 16h15, en cours (45 min).')
   })
+
+  it('seulement les suivis activés', () => {
+    const items = [ev({ type: 'sommeil', timestamp: at(21, 9, 30), fin: at(21, 10, 45) })]
+    expect(texteResume(items, maintenant, '', ['sommeil'])).toBe(
+      ['Mercredi 21 octobre', 'Sommeil : 9h30 à 10h45 (1 h 15).'].join('\n')
+    )
+  })
 })

@@ -33,13 +33,13 @@ function ligne(titre, liste, format, vide = 'aucun') {
 
 // Le texte du bouton "Copier en texte", une ligne par type, prêt à coller
 // dans un message.
-export function texteResume(items, maintenant = Date.now(), prenom = '') {
+export function texteResume(items, maintenant = Date.now(), prenom = '', actifs = ['biberon', 'selle', 'sommeil']) {
   const jour = evenementsDuJour(items, maintenant)
   const deType = (t) => jour.filter((e) => e.type === t)
-  return [
-    enTete(prenom, maintenant),
-    ligne('Biberons', deType('biberon'), biberon),
-    ligne('Selles', deType('selle'), selle, 'aucune'),
-    ligne('Sommeil', deType('sommeil'), (e) => sommeil(e, maintenant)),
-  ].join('\n')
+  const lignes = {
+    biberon: () => ligne('Biberons', deType('biberon'), biberon),
+    selle: () => ligne('Selles', deType('selle'), selle, 'aucune'),
+    sommeil: () => ligne('Sommeil', deType('sommeil'), (e) => sommeil(e, maintenant)),
+  }
+  return [enTete(prenom, maintenant), ...['biberon', 'selle', 'sommeil'].filter((t) => actifs.includes(t)).map((t) => lignes[t]())].join('\n')
 }

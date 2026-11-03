@@ -26,15 +26,15 @@ async function copier(texte) {
 }
 
 // Le texte de la journée, assez gros pour être lu à voix haute, et le bouton
-// pour l'envoyer à l'autre parent. Le prénom est facultatif et reste ici.
+// pour l'envoyer à l'autre parent. Le prénom vient de la fiche de l'enfant.
 // Si un sommeil n'est pas clôturé, la copie demande d'abord confirmation :
 // la durée affichée serait fausse.
-export default function BlocResume({ items, prenom, onPrenom }) {
+export default function BlocResume({ items, prenom, actifs }) {
   const maintenant = useMaintenant()
   const [etat, setEtat] = useState(null) // null, 'copie', 'echec'
   const [avertir, setAvertir] = useState(false)
   const ouvert = sommeilEnCours(items, maintenant)
-  const texte = texteResume(items, maintenant, prenom)
+  const texte = texteResume(items, maintenant, prenom, actifs)
 
   const lancerCopie = async () => {
     setAvertir(false)
@@ -77,23 +77,6 @@ export default function BlocResume({ items, prenom, onPrenom }) {
         </div>
       )}
       {etat === 'echec' && <p role="alert">La copie n'a pas marché. Sélectionne le texte à la main.</p>}
-      <div className="flex flex-col gap-2">
-        <label htmlFor="prenom" className="font-semibold">
-          Prénom (facultatif)
-        </label>
-        <input
-          id="prenom"
-          type="text"
-          aria-describedby="prenom-aide"
-          value={prenom}
-          onChange={(e) => onPrenom(e.target.value)}
-          autoComplete="off"
-          className="min-h-cible rounded-xl border-2 border-filet bg-fond px-3 text-lg"
-        />
-        <p id="prenom-aide" className="text-doux">
-          Il reste sur ce téléphone et n'apparaît que dans ce résumé.
-        </p>
-      </div>
     </section>
   )
 }

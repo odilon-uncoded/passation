@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, act, within } from '@testing-library/react'
-import App from '../App'
+import { renderPassation } from '../test/app'
 import { CLE_EVENEMENTS } from '../domaine/evenements'
 import { DUREE_BANDEAU } from './Bandeau'
 import { at } from '../test/dates'
@@ -16,7 +16,7 @@ afterEach(() => vi.useRealTimers())
 
 describe('saisie', () => {
   it('Biberon puis 120 : enregistré maintenant, en deux taps', () => {
-    render(<App />)
+    renderPassation()
     tap('Biberon')
     tap('120')
     expect(stocke()).toEqual([
@@ -26,14 +26,14 @@ describe('saisie', () => {
   })
 
   it('"?" enregistre un biberon sans quantité', () => {
-    render(<App />)
+    renderPassation()
     tap('Biberon')
     tap('Quantité inconnue')
     expect(stocke()[0]).toMatchObject({ quantite: null })
   })
 
   it('une quantité libre', () => {
-    render(<App />)
+    renderPassation()
     tap('Biberon')
     fireEvent.change(screen.getByLabelText('Autre quantité en ml'), { target: { value: '135' } })
     tap('OK')
@@ -41,14 +41,14 @@ describe('saisie', () => {
   })
 
   it('Selle puis Molle', () => {
-    render(<App />)
+    renderPassation()
     tap('Noter une selle')
     tap('Molle')
     expect(stocke()[0]).toMatchObject({ type: 'selle', selleType: 'molle' })
   })
 
   it('Annuler retire la saisie', () => {
-    render(<App />)
+    renderPassation()
     tap('Biberon')
     tap('90')
     tap('Annuler')
@@ -57,7 +57,7 @@ describe('saisie', () => {
   })
 
   it("ouvrir un panneau ferme le bandeau de la saisie précédente", () => {
-    render(<App />)
+    renderPassation()
     tap('Sommeil')
     tap('Il dort maintenant')
     tap('Biberon')
@@ -66,7 +66,7 @@ describe('saisie', () => {
   })
 
   it('le bandeau se ferme seul après 5 s, la saisie reste', () => {
-    render(<App />)
+    renderPassation()
     tap('Noter une selle')
     tap('Liquide')
     avancer(DUREE_BANDEAU - 100)
@@ -77,7 +77,7 @@ describe('saisie', () => {
   })
 
   it('toucher le bandeau relance le délai', () => {
-    render(<App />)
+    renderPassation()
     tap('Noter une selle')
     tap('Liquide')
     avancer(4000)
@@ -87,7 +87,7 @@ describe('saisie', () => {
   })
 
   it('la pastille "il y a 30 min" recule l’heure', () => {
-    render(<App />)
+    renderPassation()
     tap('Biberon')
     tap('150')
     tap('30 min')
@@ -96,7 +96,7 @@ describe('saisie', () => {
   })
 
   it('Autre heure garde le bandeau ouvert et place l’heure', () => {
-    render(<App />)
+    renderPassation()
     tap('Biberon')
     tap('150')
     tap('Autre heure')
@@ -107,7 +107,7 @@ describe('saisie', () => {
   })
 
   it('Sommeil puis Réveil, un tap chacun', () => {
-    render(<App />)
+    renderPassation()
     tap('Sommeil')
     tap('Il dort maintenant')
     expect(stocke()[0]).toMatchObject({ type: 'sommeil', timestamp: at(21, 17, 0) })
@@ -120,7 +120,7 @@ describe('saisie', () => {
   })
 
   it('annuler un réveil remet le sommeil en cours', () => {
-    render(<App />)
+    renderPassation()
     tap('Sommeil')
     tap('Il dort maintenant')
     vi.setSystemTime(at(21, 18, 0))
@@ -131,7 +131,7 @@ describe('saisie', () => {
   })
 
   it('une pastille qui placerait le réveil avant l’endormissement est grisée', () => {
-    render(<App />)
+    renderPassation()
     tap('Sommeil')
     tap('Il dort maintenant')
     vi.setSystemTime(at(21, 17, 20))
@@ -143,14 +143,14 @@ describe('saisie', () => {
 
 describe('biberon à une autre heure', () => {
   it('Maintenant est choisi d’office et visible', () => {
-    render(<App />)
+    renderPassation()
     tap('Biberon')
     const panneau = within(screen.getByRole('region', { name: 'Biberon' }))
     expect(panneau.getByRole('button', { name: 'Maintenant' })).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('une heure choisie : rien n’est enregistré avant Confirmer, avec un récapitulatif', () => {
-    render(<App />)
+    renderPassation()
     tap('Biberon')
     tap('30 min')
     tap('150')
@@ -162,7 +162,7 @@ describe('biberon à une autre heure', () => {
   })
 
   it('Autre heure : Confirmer grisé tant que l’heure ou la quantité manque', () => {
-    render(<App />)
+    renderPassation()
     tap('Biberon')
     tap('Autre heure')
     tap('120')
@@ -174,7 +174,7 @@ describe('biberon à une autre heure', () => {
   })
 
   it('revenir à Maintenant remet l’enregistrement immédiat', () => {
-    render(<App />)
+    renderPassation()
     tap('Biberon')
     tap('1 h')
     tap('90')
@@ -188,7 +188,7 @@ describe('biberon à une autre heure', () => {
 
 describe('sommeil raconté après coup', () => {
   it('de 16h à 17h30 : récapitulatif avec la durée, enregistré à la confirmation', () => {
-    render(<App />)
+    renderPassation()
     tap('Sommeil')
     expect(screen.getByLabelText('De')).toHaveValue('')
     fireEvent.change(screen.getByLabelText('De'), { target: { value: '13:00' } })
@@ -200,7 +200,7 @@ describe('sommeil raconté après coup', () => {
   })
 
   it('sans fin : un sommeil en cours depuis l’heure donnée', () => {
-    render(<App />)
+    renderPassation()
     tap('Sommeil')
     fireEvent.change(screen.getByLabelText('De'), { target: { value: '15:00' } })
     expect(screen.getByLabelText('Récapitulatif')).toHaveTextContent('Sommeil depuis 15h00, en cours')
@@ -211,7 +211,7 @@ describe('sommeil raconté après coup', () => {
   })
 
   it('Confirmer grisé sans heure de début', () => {
-    render(<App />)
+    renderPassation()
     tap('Sommeil')
     expect(screen.getByRole('button', { name: 'Confirmer' })).toBeDisabled()
   })

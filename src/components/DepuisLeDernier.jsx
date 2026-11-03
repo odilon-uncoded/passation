@@ -11,9 +11,9 @@ const PASTILLES = {
 
 // Le haut de l'écran Maintenant : ce qu'on demande en premier à la crèche,
 // lisible d'un coup d'œil, en plein soleil.
-export default function DepuisLeDernier({ items }) {
+export default function DepuisLeDernier({ items, actifs = ['biberon', 'sommeil', 'selle'] }) {
   const maintenant = useMaintenant()
-  const lignes = lignesDepuisLeDernier(items, maintenant)
+  const lignes = lignesDepuisLeDernier(items, maintenant).filter((l) => actifs.includes(l.type))
 
   return (
     <section aria-labelledby="depuis-titre" className="flex flex-col gap-4">

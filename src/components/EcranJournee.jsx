@@ -17,11 +17,11 @@ const TITRES = { biberon: 'Biberon', selle: 'Selle', sommeil: 'Sommeil' }
 
 // La journée depuis minuit, dans l'ordre. Toucher une ligne l'ouvre pour la
 // corriger ou la supprimer. En bas, le résumé à copier pour l'autre parent.
-export default function EcranJournee({ items, actions, prenom, onPrenom }) {
+export default function EcranJournee({ items, actions, prenom, actifs = ['biberon', 'sommeil', 'selle'] }) {
   const maintenant = useMaintenant()
   const [edite, setEdite] = useState(null)
   const jour = evenementsDuJour(items, maintenant)
-  const intervalle = intervalleMoyenBiberons(items, maintenant)
+  const intervalle = actifs.includes('biberon') ? intervalleMoyenBiberons(items, maintenant) : null
   const evenementEdite = edite && items.find((e) => e.id === edite)
 
   if (evenementEdite) {
@@ -89,7 +89,7 @@ export default function EcranJournee({ items, actions, prenom, onPrenom }) {
           })}
         </ol>
       )}
-      <BlocResume items={items} prenom={prenom} onPrenom={onPrenom} />
+      <BlocResume items={items} prenom={prenom} actifs={actifs} />
     </section>
   )
 }

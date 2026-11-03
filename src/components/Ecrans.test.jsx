@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, act } from '@testing-library/react'
-import App from '../App'
+import { renderPassation } from '../test/app'
 import { CLE_EVENEMENTS } from '../domaine/evenements'
 import { exportCsv } from '../domaine/exportCsv'
 import { at, ev } from '../test/dates'
@@ -16,7 +16,7 @@ afterEach(() => vi.useRealTimers())
 
 describe('onglets', () => {
   it("s'ouvre sur Maintenant, la saisie n'existe que là", () => {
-    render(<App />)
+    renderPassation()
     expect(screen.getByRole('button', { name: 'Maintenant' })).toHaveAttribute('aria-current', 'page')
     tap('Journée')
     expect(screen.queryByRole('button', { name: 'Biberon' })).toBeNull()
@@ -32,7 +32,7 @@ describe('Journée', () => {
 
   it("la frise dans l'ordre, la nuit d'hier comprise, et l'intervalle moyen", () => {
     semer([b2, b1, nuit])
-    render(<App />)
+    renderPassation()
     tap('Journée')
     const lignes = screen.getAllByRole('listitem').map((li) => li.textContent)
     expect(lignes).toEqual(["hier 20h10Sommeil jusqu'à 7h05 (10 h 55)", '8h10Biberon 120 ml', '11h40Biberon 150 ml'])
@@ -41,14 +41,14 @@ describe('Journée', () => {
 
   it("pas d'intervalle sous deux biberons", () => {
     semer([b1])
-    render(<App />)
+    renderPassation()
     tap('Journée')
     expect(screen.queryByText(/Entre deux biberons/)).toBeNull()
   })
 
   it('corriger une heure et une quantité', () => {
     semer([b1])
-    render(<App />)
+    renderPassation()
     tap('Journée')
     tap('8h10 Biberon 120 ml')
     fireEvent.change(screen.getByLabelText('À'), { target: { value: '08:25' } })
@@ -60,7 +60,7 @@ describe('Journée', () => {
 
   it('Enregistrer grisé si une heure est vidée', () => {
     semer([b1])
-    render(<App />)
+    renderPassation()
     tap('Journée')
     tap('8h10 Biberon 120 ml')
     fireEvent.change(screen.getByLabelText('À'), { target: { value: '' } })
@@ -69,7 +69,7 @@ describe('Journée', () => {
 
   it('supprimer demande un second tap', () => {
     semer([b1])
-    render(<App />)
+    renderPassation()
     tap('Journée')
     tap('8h10 Biberon 120 ml')
     tap('Supprimer')
@@ -85,7 +85,7 @@ describe('Résumé (en bas de la Journée)', () => {
     const writeText = vi.fn().mockResolvedValue()
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     semer([ev({ type: 'biberon', timestamp: at(21, 8, 10), quantite: 120, source: 'creche' })])
-    render(<App />)
+    renderPassation()
     tap('Journée')
     expect(screen.getByText('Biberons : 8h10 (120 ml).')).toBeInTheDocument()
     await act(async () => tap('Copier en texte'))
@@ -100,7 +100,7 @@ describe('Résumé (en bas de la Journée)', () => {
     const writeText = vi.fn().mockResolvedValue()
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     semer([ev({ type: 'sommeil', timestamp: at(21, 14, 0) })])
-    render(<App />)
+    renderPassation()
     tap('Journée')
     await act(async () => tap('Copier en texte'))
     expect(writeText).not.toHaveBeenCalled()
@@ -113,7 +113,7 @@ describe('Résumé (en bas de la Journée)', () => {
     const writeText = vi.fn().mockResolvedValue()
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     semer([ev({ type: 'sommeil', timestamp: at(21, 14, 0) })])
-    render(<App />)
+    renderPassation()
     tap('Journée')
     await act(async () => tap('Copier en texte'))
     tap('Non, je corrige')
@@ -121,18 +121,4 @@ describe('Résumé (en bas de la Journée)', () => {
     expect(writeText).not.toHaveBeenCalled()
   })
 
-  it('le prénom reste dans sa clé, hors des événements et de l’export', () => {
-    semer([ev({ type: 'biberon', timestamp: at(21, 8, 10), quantite: 120 })])
-    const { unmount } = render(<App />)
-    tap('Journée')
-    fireEvent.change(screen.getByLabelText('Prénom (facultatif)'), { target: { value: 'Léa' } })
-    expect(screen.getByText('Léa, mercredi 21 octobre')).toBeInTheDocument()
-    expect(localStorage.getItem('ps-prenom')).toBe('Léa')
-    expect(localStorage.getItem(CLE_EVENEMENTS)).not.toMatch(/Léa/)
-    expect(exportCsv(stocke())).not.toMatch(/Léa/)
-    unmount()
-    render(<App />)
-    tap('Journée')
-    expect(screen.getByLabelText('Prénom (facultatif)')).toHaveValue('Léa')
-  })
 })
