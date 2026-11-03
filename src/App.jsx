@@ -3,6 +3,7 @@ import { useLocalCollection } from './hooks/useLocalCollection'
 import { useDeviceId } from './hooks/useDeviceId'
 import { CLE_EVENEMENTS } from './domaine/evenements'
 import { CLE_SANTE, santeConservees, santeDeEnfant } from './domaine/sante'
+import { CLE_CRISES, CLE_PROTOCOLES, protocoleValide } from './domaine/crise'
 import {
   CLE_ENFANTS,
   CLE_REPRISE,
@@ -71,6 +72,8 @@ export default function App() {
   useState(migrerEnfants)
   const [items, actions] = useLocalCollection(CLE_EVENEMENTS)
   const [sante, actionsSante] = useLocalCollection(CLE_SANTE)
+  const [protocoles, actionsProtocoles] = useLocalCollection(CLE_PROTOCOLES)
+  const [crises, actionsCrises] = useLocalCollection(CLE_CRISES)
   const [enfantsBruts, actionsEnfants] = useLocalCollection(CLE_ENFANTS)
   const deviceId = useDeviceId()
   const [vue, setVue] = useState({ ecran: 'accueil' })
@@ -150,6 +153,10 @@ export default function App() {
           enfantId={enfant.id}
           actifs={itemsDuModule(enfant, 'sante')}
           onAccueil={accueil}
+          protocole={protocoleValide(protocoles.find((p) => p.id === enfant.id))}
+          actionsProtocoles={actionsProtocoles}
+          crises={crises}
+          actionsCrises={actionsCrises}
         />
       )
     }

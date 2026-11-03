@@ -24,8 +24,9 @@ const TEINTES = {
 // saisie, le panneau du suivi choisi et un gros bouton par suivi activé.
 // « Maintenant » enregistre tout de suite pour la Ventoline ; une autre heure
 // et toute température passent par un récapitulatif à confirmer.
-export default function ZoneSaisieSante({ items, actions, deviceId, enfantId, actifs }) {
+export default function ZoneSaisieSante({ items, actions, deviceId, enfantId, actifs, crise }) {
   const [ouvert, setOuvert] = useState(null)
+  const [finArmee, setFinArmee] = useState(false)
   const [bandeau, setBandeau] = useState(null)
   const fermerBandeau = useCallback(() => setBandeau(null), [])
 
@@ -38,6 +39,7 @@ export default function ZoneSaisieSante({ items, actions, deviceId, enfantId, ac
 
   const toucher = (type) => {
     setBandeau(null)
+    setFinArmee(false)
     setOuvert((o) => (o === type ? null : type))
   }
 
@@ -99,10 +101,24 @@ export default function ZoneSaisieSante({ items, actions, deviceId, enfantId, ac
         </section>
       )}
 
-      <div className={`grid gap-2 ${boutons.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+      {crise && (
+        <button
+          type="button"
+          onClick={() => {
+            setFinArmee(false)
+            setOuvert(null)
+            ajouter(creerVentoline({ ...commun, timestamp: Date.now(), bouffees: crise.bouffees }), true)
+          }}
+          className="min-h-cible rounded-2xl bg-ventoline text-white text-xl font-bold px-3 shadow-sm"
+        >
+          Noter {crise.bouffees} bouffée{crise.bouffees > 1 ? 's' : ''}
+        </button>
+      )}
+
+      <div className={`grid gap-2 ${crise ? 'grid-cols-[1fr_1.4fr_1fr]' : boutons.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
         {boutons.map(({ type, Icone }) => {
           const t = TEINTES[type]
-          const compact = !!ouvert
+          const compact = !!ouvert || !!crise
           return (
             <button
               key={type}
@@ -110,16 +126,34 @@ export default function ZoneSaisieSante({ items, actions, deviceId, enfantId, ac
               onClick={() => toucher(type)}
               aria-pressed={ouvert === type}
               className={`${
-                compact ? 'h-cible flex-row gap-2' : 'h-24 flex-col gap-1'
-              } rounded-2xl flex items-center justify-center text-lg font-bold border-2 shadow-sm ${
+                crise
+                  ? 'h-cible text-[15px] leading-tight px-1'
+                  : compact
+                    ? 'h-cible flex-row gap-2 text-lg'
+                    : 'h-24 flex-col gap-1 text-lg'
+              } rounded-2xl flex items-center justify-center font-bold border-2 shadow-sm ${
                 ouvert === type ? t.ouvert : t.plein
               }`}
             >
-              <Icone size={compact ? 26 : 34} weight="bold" />
+              {!crise && <Icone size={compact ? 26 : 34} weight="bold" />}
               {TITRES[type]}
             </button>
           )
         })}
+        {crise && (
+          <button
+            type="button"
+            onClick={() => {
+              if (finArmee) {
+                setFinArmee(false)
+                crise.onFin()
+              } else setFinArmee(true)
+            }}
+            className="h-cible rounded-2xl border-2 border-encre bg-fond text-[15px] font-semibold leading-tight px-1"
+          >
+            {finArmee ? 'Toucher encore' : 'Fin de crise'}
+          </button>
+        )}
       </div>
     </div>
   )
