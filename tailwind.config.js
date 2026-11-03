@@ -17,6 +17,10 @@ export default {
         sommeilclair: '#ECE9F7',
         selle: '#8A5200', // 6,4:1 avec du blanc
         selleclair: '#F8EDD9',
+        ventoline: '#1F7A4D', // 5,3:1 avec du blanc
+        ventolineclair: '#E2F3EA',
+        temp: '#B3402A', // 5,7:1 avec du blanc
+        tempclair: '#FBE7E1',
       },
       minHeight: { cible: '56px' },
       height: { cible: '56px' },

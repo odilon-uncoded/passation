@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Check } from '@phosphor-icons/react'
-import { ITEMS, itemsValides } from '../domaine/enfants'
+import { ITEMS, MODULES, itemsValides } from '../domaine/enfants'
 
 // Le prénom (facultatif) et ce qu'on veut suivre. Sert à l'arrivée dans l'app
 // (onboarding), à l'ajout d'un enfant et à la modification : chaque enfant
@@ -35,33 +35,38 @@ export default function EditeurEnfant({ enfant, accueil = false, onValider, onRe
         <p className="text-doux">Il reste sur ce téléphone et n'apparaît que dans le résumé.</p>
       </div>
 
-      <div role="group" aria-label="Ce qu'on suit" className="flex flex-col gap-2">
+      <div className="flex flex-col gap-4">
         <p className="font-semibold">Ce qu'on suit</p>
-        {ITEMS.map(({ id, libelle }) => {
-          const actif = choisis.includes(id)
-          return (
-            <button
-              key={id}
-              type="button"
-              role="checkbox"
-              aria-checked={actif}
-              onClick={() => basculer(id)}
-              className={`min-h-cible rounded-xl border-2 px-4 flex items-center justify-between text-lg font-semibold ${
-                actif ? 'bg-canardclair border-canard text-canard' : 'bg-fond border-filet text-encre'
-              }`}
-            >
-              {libelle}
-              <span
-                aria-hidden
-                className={`w-8 h-8 rounded-full border-2 flex items-center justify-center ${
-                  actif ? 'bg-canard border-canard text-white' : 'border-filet bg-fond'
-                }`}
-              >
-                {actif && <Check size={20} weight="bold" />}
-              </span>
-            </button>
-          )
-        })}
+        {MODULES.map((m) => (
+          <div key={m.id} role="group" aria-label={m.libelle} className="flex flex-col gap-2">
+            <p className="text-sm font-bold uppercase tracking-wide text-doux">{m.libelle}</p>
+            {ITEMS.filter((i) => i.module === m.id).map(({ id, libelle }) => {
+              const actif = choisis.includes(id)
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="checkbox"
+                  aria-checked={actif}
+                  onClick={() => basculer(id)}
+                  className={`min-h-cible rounded-xl border-2 px-4 flex items-center justify-between text-lg font-semibold ${
+                    actif ? 'bg-canardclair border-canard text-canard' : 'bg-fond border-filet text-encre'
+                  }`}
+                >
+                  {libelle}
+                  <span
+                    aria-hidden
+                    className={`w-8 h-8 rounded-full border-2 flex items-center justify-center ${
+                      actif ? 'bg-canard border-canard text-white' : 'border-filet bg-fond'
+                    }`}
+                  >
+                    {actif && <Check size={20} weight="bold" />}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        ))}
       </div>
 
       <button

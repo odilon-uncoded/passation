@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useLocalCollection } from './hooks/useLocalCollection'
 import { useDeviceId } from './hooks/useDeviceId'
 import { CLE_EVENEMENTS } from './domaine/evenements'
+import { CLE_SANTE, santeConservees, santeDeEnfant } from './domaine/sante'
 import {
   CLE_ENFANTS,
   CLE_REPRISE,
@@ -20,6 +21,7 @@ import Accueil from './components/Accueil'
 import ChoixModule from './components/ChoixModule'
 import EditeurEnfant from './components/EditeurEnfant'
 import ModulePassation from './components/ModulePassation'
+import ModuleSante from './components/ModuleSante'
 
 // L'ancien prénom, d'avant les enfants : repris une fois, puis plus utilisé.
 const CLE_ANCIEN_PRENOM = 'ps-prenom'
@@ -68,6 +70,7 @@ function lireReprise() {
 export default function App() {
   useState(migrerEnfants)
   const [items, actions] = useLocalCollection(CLE_EVENEMENTS)
+  const [sante, actionsSante] = useLocalCollection(CLE_SANTE)
   const [enfantsBruts, actionsEnfants] = useLocalCollection(CLE_ENFANTS)
   const deviceId = useDeviceId()
   const [vue, setVue] = useState({ ecran: 'accueil' })
@@ -129,6 +132,23 @@ export default function App() {
           deviceId={deviceId}
           enfantId={enfant.id === premierId ? undefined : enfant.id}
           actifs={itemsDuModule(enfant, 'passation')}
+          onAccueil={accueil}
+        />
+      )
+    }
+  }
+
+  if (vue.ecran === 'module') {
+    const enfant = parId(vue.enfantId)
+    if (enfant && vue.module === 'sante') {
+      return (
+        <ModuleSante
+          libelle={libelleDe(enfant)}
+          items={santeDeEnfant(santeConservees(sante), enfant.id)}
+          actions={actionsSante}
+          deviceId={deviceId}
+          enfantId={enfant.id}
+          actifs={itemsDuModule(enfant, 'sante')}
           onAccueil={accueil}
         />
       )

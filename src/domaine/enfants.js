@@ -14,9 +14,14 @@ export const ITEMS = [
   { id: 'biberon', libelle: 'Biberon', module: 'passation' },
   { id: 'sommeil', libelle: 'Sommeil', module: 'passation' },
   { id: 'selle', libelle: 'Selle', module: 'passation' },
+  { id: 'ventoline', libelle: 'Ventoline', module: 'sante' },
+  { id: 'temperature', libelle: 'Température', module: 'sante' },
 ]
 
-export const MODULES = [{ id: 'passation', libelle: 'Passation', detail: 'Biberon, sommeil, selle' }]
+export const MODULES = [
+  { id: 'passation', libelle: 'Passation', detail: 'Biberon, sommeil, selle' },
+  { id: 'sante', libelle: 'Santé', detail: 'Ventoline, température' },
+]
 
 export const ITEMS_PASSATION = ITEMS.filter((i) => i.module === 'passation').map((i) => i.id)
 

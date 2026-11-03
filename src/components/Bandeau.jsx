@@ -9,7 +9,7 @@ export const DUREE_BANDEAU = 5000
 // mode Maison de quoi corriger l'heure. Il se ferme seul après 5 s sans
 // interaction. Toucher le bandeau relance le délai, et il reste ouvert tant
 // que le champ "Autre heure" est affiché.
-export default function Bandeau({ evenement, champ, reglable, onAnnuler, onRegler, onFermer }) {
+export default function Bandeau({ evenement, champ, reglable, onAnnuler, onRegler, onFermer, libelle }) {
   const [interaction, setInteraction] = useState(0)
   const [autreHeure, setAutreHeure] = useState(null)
 
@@ -37,7 +37,7 @@ export default function Bandeau({ evenement, champ, reglable, onAnnuler, onRegle
       className="rounded-2xl border-2 border-canard bg-canardclair p-3 flex flex-col gap-3 shadow-md"
     >
       <div className="flex items-center justify-between gap-3">
-        <p className="text-lg font-semibold">{libelleSaisie(evenement, champ)}</p>
+        <p className="text-lg font-semibold">{libelle ?? libelleSaisie(evenement, champ)}</p>
         <button
           type="button"
           onClick={onAnnuler}
