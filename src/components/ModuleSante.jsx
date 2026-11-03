@@ -98,7 +98,7 @@ export default function ModuleSante({
             />
           </div>
         )}
-        {ecran === 'journee' && <EcranJourneeSante items={items} actions={actions} actifs={actifs} />}
+        {ecran === 'journee' && <EcranJourneeSante items={items} actions={actions} actifs={actifs} prenom={libelle} />}
       </main>
       {ecran === 'maintenant' && (
         <ZoneSaisieSante

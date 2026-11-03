@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { render, screen, fireEvent, within, act } from '@testing-library/react'
 import App from '../App'
 import { CLE_SANTE } from '../domaine/sante'
 import { at } from '../test/dates'
@@ -226,5 +226,21 @@ describe('Santé : par enfant et par suivi', () => {
     tap('3 bouffées')
     expect(localStorage.getItem('ps-evenements')).toBeNull()
     expect(localStorage.getItem(CLE_SANTE)).not.toMatch(/Noa/)
+  })
+})
+
+describe('résumé à copier (Santé)', () => {
+  it('montre les dernières 24 h en texte, et le copie', async () => {
+    const copie = vi.fn().mockResolvedValue()
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: copie }, configurable: true })
+    semerEnfants([ENFANT_TEST, { id: 'e2', prenom: 'Noa', items: ['ventoline'], creeLe: 10 }])
+    localStorage.setItem(CLE_SANTE, JSON.stringify([{ id: 'v1', type: 'ventoline', timestamp: at(21, 9, 0), enfantId: 'e2', bouffees: 2 }]))
+    render(<App />)
+    tap('Ouvrir Noa')
+    tap('Journée')
+    expect(screen.getByLabelText('Texte du résumé')).toHaveTextContent('Ventoline : 9h00 (2). Total : 2 bouffées.')
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Copier en texte' })))
+    expect(copie).toHaveBeenCalledWith('Noa, dernières 24 h, à 17h00\nVentoline : 9h00 (2). Total : 2 bouffées.')
+    expect(screen.getByRole('button', { name: 'Copié' })).toBeInTheDocument()
   })
 })

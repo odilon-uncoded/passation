@@ -6,7 +6,7 @@ import { useMaintenant } from '../hooks/useMaintenant'
 
 // Le presse-papiers moderne, et l'ancienne méthode pour les navigateurs qui
 // le refusent.
-async function copier(texte) {
+export async function copier(texte) {
   try {
     await navigator.clipboard.writeText(texte)
     return true

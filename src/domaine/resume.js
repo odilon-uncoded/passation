@@ -1,6 +1,7 @@
 import { SELLE_TYPES } from './evenements'
 import { evenementsDuJour } from './journee'
-import { heureCourte, formatDuree, estAvantAujourdhui } from './temps'
+import { heureCourte, formatDuree, estAvantAujourdhui, jourRelatif } from './temps'
+import { UNITES_DOSE, dernieres24h, formatDegres, formatDose, libelleBouffees } from './sante'
 
 function enTete(prenom, maintenant) {
   const date = new Date(maintenant).toLocaleDateString('fr-FR', {
@@ -42,4 +43,38 @@ export function texteResume(items, maintenant = Date.now(), prenom = '', actifs 
     sommeil: () => ligne('Sommeil', deType('sommeil'), (e) => sommeil(e, maintenant)),
   }
   return [enTete(prenom, maintenant), ...['biberon', 'selle', 'sommeil'].filter((t) => actifs.includes(t)).map((t) => lignes[t]())].join('\n')
+}
+
+// ---- Résumé du module Santé : les dernières 24 h, prêt à coller dans un
+// message. Que des faits notés (heures, doses, totaux), aucun commentaire.
+const heureSante = (e, maintenant) => `${jourRelatif(e.timestamp, maintenant)}${heureCourte(e.timestamp)}`
+
+export function texteResumeSante(items, maintenant = Date.now(), prenom = '', actifs = ['ventoline', 'doliprane', 'temperature']) {
+  const liste = dernieres24h(items, maintenant)
+  const deType = (t) => liste.filter((e) => e.type === t)
+  const nom = prenom?.trim()
+  const tete = `${nom ? `${nom}, ` : ''}dernières 24 h, à ${heureCourte(maintenant)}`
+  const lignes = {
+    ventoline: () => {
+      const l = deType('ventoline')
+      if (!l.length) return 'Ventoline : aucune.'
+      const total = l.reduce((n, e) => n + e.bouffees, 0)
+      return `Ventoline : ${l.map((e) => `${heureSante(e, maintenant)} (${e.bouffees})`).join(', ')}. Total : ${libelleBouffees(total)}.`
+    },
+    doliprane: () => {
+      const l = deType('doliprane')
+      if (!l.length) return 'Doliprane : aucun.'
+      const totaux = UNITES_DOSE.map((u) => {
+        const somme = l.filter((e) => e.unite === u).reduce((n, e) => n + e.dose, 0)
+        return somme > 0 ? formatDose(Math.round(somme * 10) / 10, u) : null
+      }).filter(Boolean)
+      return `Doliprane : ${l.map((e) => `${heureSante(e, maintenant)} (${formatDose(e.dose, e.unite)})`).join(', ')}. Total : ${totaux.join(' + ')}.`
+    },
+    temperature: () => {
+      const l = deType('temperature')
+      if (!l.length) return 'Température : aucune.'
+      return `Température : ${l.map((e) => `${heureSante(e, maintenant)} (${formatDegres(e.degres)} °C)`).join(', ')}.`
+    },
+  }
+  return [tete, ...['ventoline', 'doliprane', 'temperature'].filter((t) => actifs.includes(t)).map((t) => lignes[t]())].join('\n')
 }

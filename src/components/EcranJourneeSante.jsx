@@ -3,6 +3,7 @@ import { Pill, Thermometer, Wind, X } from '@phosphor-icons/react'
 import { dernieres24h, ligneFriseSante } from '../domaine/sante'
 import { useMaintenant } from '../hooks/useMaintenant'
 import EditeurSante from './EditeurSante'
+import BlocResumeSante from './BlocResumeSante'
 
 const ICONES = { ventoline: Wind, doliprane: Pill, temperature: Thermometer }
 const PASTILLES = {
@@ -14,7 +15,7 @@ const TITRES = { ventoline: 'Ventoline', doliprane: 'Doliprane', temperature: 'T
 
 // Les dernières 24 h, dans l'ordre. Toucher une ligne l'ouvre pour la
 // corriger ou la supprimer.
-export default function EcranJourneeSante({ items, actions, actifs }) {
+export default function EcranJourneeSante({ items, actions, actifs, prenom }) {
   const maintenant = useMaintenant()
   const [edite, setEdite] = useState(null)
   const liste = dernieres24h(items, maintenant).filter((e) => actifs.includes(e.type))
@@ -82,6 +83,7 @@ export default function EcranJourneeSante({ items, actions, actifs }) {
           })}
         </ol>
       )}
+      <BlocResumeSante items={items} prenom={prenom} actifs={actifs} />
     </section>
   )
 }
