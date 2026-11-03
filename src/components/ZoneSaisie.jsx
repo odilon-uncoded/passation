@@ -9,6 +9,7 @@ import SaisieSommeil from './SaisieSommeil'
 import Bandeau from './Bandeau'
 
 const TITRES = { biberon: 'Biberon', selle: 'Selle', sommeil: 'Sommeil' }
+const POINTS = { biberon: 'bg-canard', selle: 'bg-selle', sommeil: 'bg-sommeil' }
 
 // Tout ce qui se touche du pouce, en bas de l'écran : le bandeau de la
 // dernière saisie, le panneau du type choisi et les deux gros boutons
@@ -60,7 +61,7 @@ export default function ZoneSaisie({ items, actions, deviceId }) {
   const libelleSommeil = enCours ? 'Réveil' : 'Sommeil'
 
   return (
-    <div className="flex flex-col gap-3 px-4 pt-3 pb-3">
+    <div className="flex flex-col gap-3 px-4 pt-3 pb-3 bg-fond rounded-t-3xl border-t-2 border-x-2 border-filet shadow-[0_-10px_30px_rgba(20,35,46,0.08)]">
       {evenementBandeau && (
         <Bandeau
           key={`${bandeau.id}-${bandeau.champ}`}
@@ -77,9 +78,10 @@ export default function ZoneSaisie({ items, actions, deviceId }) {
       )}
 
       {ouvert && (
-        <section aria-label={TITRES[ouvert]} className="rounded-xl bg-surface p-3 flex flex-col gap-3 max-h-[58dvh] min-h-0">
+        <section aria-label={TITRES[ouvert]} className="rounded-2xl bg-papier border-2 border-filet p-3 flex flex-col gap-3 max-h-[58dvh] min-h-0">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">
+            <h2 className="text-lg font-bold flex items-center gap-2">
+              <span aria-hidden className={`inline-block w-3 h-3 rounded-full ${POINTS[ouvert]}`} />
               {TITRES[ouvert]}
             </h2>
             <button
@@ -112,8 +114,9 @@ export default function ZoneSaisie({ items, actions, deviceId }) {
       )}
 
       <div className="grid grid-cols-2 gap-2">
-        <BoutonType libelle="Biberon" Icone={Drop} actif={ouvert === 'biberon'} compact={!!ouvert} onClick={() => toucher('biberon')} />
+        <BoutonType teinte="canard" libelle="Biberon" Icone={Drop} actif={ouvert === 'biberon'} compact={!!ouvert} onClick={() => toucher('biberon')} />
         <BoutonType
+          teinte="sommeil"
           libelle={libelleSommeil}
           Icone={libelleSommeil === 'Réveil' ? Sun : Moon}
           actif={ouvert === 'sommeil'}
@@ -126,7 +129,7 @@ export default function ZoneSaisie({ items, actions, deviceId }) {
         type="button"
         onClick={() => toucher('selle')}
         aria-pressed={ouvert === 'selle'}
-        className="self-center min-h-cible px-4 rounded-lg text-doux underline"
+        className="self-center min-h-cible px-4 rounded-full text-doux font-medium underline underline-offset-4"
       >
         Noter une selle
       </button>
@@ -134,7 +137,19 @@ export default function ZoneSaisie({ items, actions, deviceId }) {
   )
 }
 
-function BoutonType({ libelle, Icone, actif, onClick, compact }) {
+const TEINTES = {
+  canard: {
+    plein: 'bg-canard text-white border-canard',
+    ouvert: 'bg-canardclair text-canard border-canard',
+  },
+  sommeil: {
+    plein: 'bg-sommeil text-white border-sommeil',
+    ouvert: 'bg-sommeilclair text-sommeil border-sommeil',
+  },
+}
+
+function BoutonType({ libelle, Icone, actif, onClick, compact, teinte }) {
+  const t = TEINTES[teinte]
   return (
     <button
       type="button"
@@ -142,11 +157,11 @@ function BoutonType({ libelle, Icone, actif, onClick, compact }) {
       aria-pressed={actif}
       className={`${
         compact ? 'h-cible flex-row gap-2' : 'h-24 flex-col gap-1'
-      } rounded-xl flex items-center justify-center text-lg font-bold border-2 border-encre ${
-        actif ? 'bg-fond text-encre' : 'bg-encre text-fond'
+      } rounded-2xl flex items-center justify-center text-lg font-bold border-2 shadow-sm ${
+        actif ? t.ouvert : t.plein
       }`}
     >
-      <Icone size={compact ? 26 : 32} weight="bold" />
+      <Icone size={compact ? 26 : 34} weight="bold" />
       {libelle}
     </button>
   )

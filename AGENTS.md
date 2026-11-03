@@ -48,6 +48,15 @@ Décidée avec Odilon : la saisie à la crèche était trop longue (interrupteur
 - **Sommeil non clôturé** : « Copier en texte » avec un sommeil encore ouvert demande « Copier quand même ? » (la durée copiée serait fausse). Aucun seuil de durée : une nuit est un sommeil comme un autre.
 - Panneaux de saisie plafonnés à 58 % de la hauteur, la zone des choix défile, le récapitulatif reste visible. Boutons Biberon / Sommeil réduits quand un panneau est ouvert, pour tenir sur un iPhone SE.
 
+### Design (2026-11-03)
+
+- Fond crème `papier` (#F7F6F1, celui de l'icône), cartes blanches à bord `filet`, coins arrondis (`rounded-2xl`), ombre légère. Toujours un seul thème clair, pas de mode sombre.
+- Une couleur par type, utilisée pour le bouton, la pastille d'icône et le point du panneau : Biberon `canard` #0E6A8A, Sommeil `sommeil` #4B3F8F, Selle `selle` #8A5200 (chacune avec sa version `...clair` pour les fonds). Chaque couleur tient au moins 4,5:1 avec du blanc, 6:1 pour le texte secondaire sur le crème.
+- Les couleurs sont dans `tailwind.config.js`. `encre` sert au texte, `canard` aux actions (Confirmer, choix sélectionnés, onglet actif).
+- « Depuis le dernier... » : une carte par type, pastille d'icône à gauche, durée en gros. La zone de saisie est une feuille blanche aux coins hauts arrondis, collée en bas.
+- Un appui enfonce légèrement le bouton (`scale(0.97)`), désactivé pour qui préfère moins de mouvement. Anneau de focus visible.
+- Toujours des polices système, aucune ressource externe.
+
 ## Données et confidentialité
 
 Les données concernent un mineur.

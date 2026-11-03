@@ -11,5 +11,27 @@ html {
 }
 
 body {
-  @apply bg-fond text-encre;
+  @apply bg-papier text-encre;
+}
+
+/* Un appui se sent : le bouton s'enfonce un peu. Pas d'animation pour qui
+   a demandé moins de mouvement. */
+button:not(:disabled) {
+  transition: transform 100ms ease-out, background-color 120ms ease-out;
+}
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled) {
+    transition: none;
+  }
+  button:not(:disabled):active {
+    transform: none;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid #0E6A8A;
+  outline-offset: 2px;
 }

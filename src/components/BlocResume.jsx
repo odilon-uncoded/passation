@@ -45,10 +45,10 @@ export default function BlocResume({ items, prenom, onPrenom }) {
 
   return (
     <section aria-labelledby="resume-titre" className="flex flex-col gap-5 pb-4 border-t-2 border-filet pt-4">
-      <h2 id="resume-titre" className="text-lg font-semibold text-doux">
+      <h2 id="resume-titre" className="text-lg font-bold text-doux">
         Résumé à copier
       </h2>
-      <div aria-label="Texte du résumé" className="text-2xl leading-snug flex flex-col gap-3">
+      <div aria-label="Texte du résumé" className="text-2xl leading-snug flex flex-col gap-3 rounded-2xl bg-fond border-2 border-filet p-4 shadow-sm">
         {texte.split('\n').map((ligne, i) => (
           <p key={i} className={i === 0 ? 'font-bold' : ''}>
             {ligne}
@@ -58,7 +58,7 @@ export default function BlocResume({ items, prenom, onPrenom }) {
       <button
         type="button"
         onClick={() => (ouvert ? setAvertir(true) : lancerCopie())}
-        className="min-h-cible rounded-lg bg-encre text-fond text-lg font-semibold flex items-center justify-center gap-2"
+        className="min-h-cible rounded-2xl bg-canard text-white text-lg font-semibold flex items-center justify-center gap-2 shadow-sm"
       >
         {etat === 'copie' ? <Check size={24} weight="bold" /> : <Copy size={24} weight="bold" />}
         {etat === 'copie' ? 'Copié' : 'Copier en texte'}
@@ -70,7 +70,7 @@ export default function BlocResume({ items, prenom, onPrenom }) {
             <button type="button" onClick={() => setAvertir(false)} className="min-h-cible rounded-lg border-2 border-encre font-semibold">
               Non, je corrige
             </button>
-            <button type="button" onClick={lancerCopie} className="min-h-cible rounded-lg bg-encre text-fond font-semibold">
+            <button type="button" onClick={lancerCopie} className="min-h-cible rounded-lg bg-canard text-white font-semibold">
               Copier quand même
             </button>
           </div>
@@ -88,7 +88,7 @@ export default function BlocResume({ items, prenom, onPrenom }) {
           value={prenom}
           onChange={(e) => onPrenom(e.target.value)}
           autoComplete="off"
-          className="min-h-cible rounded-lg border-2 border-filet px-3 text-lg"
+          className="min-h-cible rounded-xl border-2 border-filet bg-fond px-3 text-lg"
         />
         <p id="prenom-aide" className="text-doux">
           Il reste sur ce téléphone et n'apparaît que dans ce résumé.

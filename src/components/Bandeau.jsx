@@ -34,14 +34,14 @@ export default function Bandeau({ evenement, champ, reglable, onAnnuler, onRegle
     <div
       role="status"
       onPointerDown={() => setInteraction((n) => n + 1)}
-      className="rounded-xl border-2 border-encre bg-fond p-3 flex flex-col gap-3 shadow-lg"
+      className="rounded-2xl border-2 border-canard bg-canardclair p-3 flex flex-col gap-3 shadow-md"
     >
       <div className="flex items-center justify-between gap-3">
         <p className="text-lg font-semibold">{libelleSaisie(evenement, champ)}</p>
         <button
           type="button"
           onClick={onAnnuler}
-          className="min-h-cible px-4 rounded-lg border-2 border-encre font-semibold shrink-0"
+          className="min-h-cible px-4 rounded-xl border-2 border-canard bg-fond text-canard font-semibold shrink-0"
         >
           Annuler
         </button>
@@ -81,7 +81,7 @@ export default function Bandeau({ evenement, champ, reglable, onAnnuler, onRegle
           <button
             type="submit"
             disabled={tsAutre === null || !permis(tsAutre)}
-            className="min-h-cible px-5 rounded-lg bg-encre text-fond font-semibold disabled:opacity-30"
+            className="min-h-cible px-5 rounded-lg bg-canard text-white font-semibold disabled:opacity-30"
           >
             OK
           </button>

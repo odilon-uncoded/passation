@@ -3,7 +3,7 @@ import { QUANTITES_RAPIDES, QUANTITE_MAX, SELLE_TYPES } from '../domaine/eveneme
 
 const bouton = (actif) =>
   `min-h-cible rounded-lg text-lg font-semibold border-2 ${
-    actif ? 'bg-encre text-fond border-encre' : 'bg-fond text-encre border-encre'
+    actif ? 'bg-canard text-white border-encre' : 'bg-fond text-encre border-encre'
   }`
 
 // Le "?" vaut null : la quantité n'est pas connue.

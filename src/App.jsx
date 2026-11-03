@@ -43,7 +43,7 @@ export default function App() {
   // un panneau s'ouvre, c'est le haut qui rétrécit et défile, jamais les gros
   // boutons.
   return (
-    <div className="h-dvh flex flex-col">
+    <div className="h-dvh flex flex-col bg-papier">
       <main className="flex-1 min-h-0 overflow-y-auto px-4 pt-[max(1rem,env(safe-area-inset-top))]">
         {ecran === 'maintenant' && <DepuisLeDernier items={items} />}
         {ecran === 'journee' && <EcranJournee items={items} actions={actions} prenom={prenom} onPrenom={changerPrenom} />}

@@ -8,6 +8,11 @@ import EditeurEvenement from './EditeurEvenement'
 import BlocResume from './BlocResume'
 
 const ICONES = { biberon: Drop, selle: Baby, sommeil: Moon }
+const PASTILLES = {
+  biberon: 'bg-canardclair text-canard',
+  selle: 'bg-selleclair text-selle',
+  sommeil: 'bg-sommeilclair text-sommeil',
+}
 const TITRES = { biberon: 'Biberon', selle: 'Selle', sommeil: 'Sommeil' }
 
 // La journée depuis minuit, dans l'ordre. Toucher une ligne l'ouvre pour la
@@ -51,31 +56,33 @@ export default function EcranJournee({ items, actions, prenom, onPrenom }) {
 
   return (
     <section aria-labelledby="journee-titre" className="flex flex-col gap-4">
-      <h1 id="journee-titre" className="text-lg font-semibold text-doux">
+      <h1 id="journee-titre" className="text-2xl font-bold">
         Aujourd'hui
       </h1>
       {intervalle != null && (
-        <p className="text-xl">
+        <p className="text-xl rounded-2xl bg-canardclair text-encre p-3">
           Entre deux biberons : <strong>{formatDuree(intervalle)}</strong> en moyenne
         </p>
       )}
       {jour.length === 0 ? (
-        <p className="text-xl text-doux">Rien de noté aujourd'hui.</p>
+        <p className="text-xl text-doux rounded-2xl bg-fond border-2 border-dashed border-filet p-4">Rien de noté aujourd'hui.</p>
       ) : (
-        <ol className="flex flex-col border-l-2 border-filet ml-2">
+        <ol className="flex flex-col rounded-2xl bg-fond border-2 border-filet p-1 shadow-sm">
           {jour.map((e) => {
             const { heure, texte } = ligneFrise(e, maintenant)
             const Icone = ICONES[e.type]
             return (
-              <li key={e.id} className="-ml-px">
+              <li key={e.id} className="border-b border-filet last:border-b-0">
                 <button
                   type="button"
                   onClick={() => setEdite(e.id)}
-                  className="w-full min-h-cible flex items-center gap-3 py-2 pl-4 text-left"
+                  className="w-full min-h-cible flex items-center gap-2 py-2 px-2 text-left rounded-xl"
                 >
-                  <span className="w-24 shrink-0 text-lg font-bold tabular-nums">{heure}</span>
-                  <Icone size={24} weight="bold" aria-hidden className="shrink-0" />
-                  <span className="text-lg">{texte}</span>
+                  <span className="w-[5.2rem] shrink-0 text-base font-bold tabular-nums leading-tight">{heure}</span>
+                  <span className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center ${PASTILLES[e.type]}`}>
+                    <Icone size={22} weight="bold" aria-hidden />
+                  </span>
+                  <span className="text-base flex-1 min-w-0 leading-snug">{texte}</span>
                 </button>
               </li>
             )

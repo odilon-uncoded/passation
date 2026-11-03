@@ -8,7 +8,7 @@ const MINUTES = [
 
 const bouton = (actif) =>
   `min-h-cible rounded-full border-2 font-semibold ${
-    actif ? 'bg-encre text-fond border-encre' : 'bg-fond text-encre border-filet'
+    actif ? 'bg-canard text-white border-encre' : 'bg-fond text-encre border-filet'
   }`
 
 // L'heure d'une saisie : `quand` vaut 'maintenant', un nombre de minutes

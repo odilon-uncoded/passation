@@ -29,7 +29,7 @@ export default function EditeurEvenement({ evenement, onEnregistrer, onSupprimer
         type="button"
         disabled={!patch}
         onClick={() => onEnregistrer(patch)}
-        className="min-h-cible rounded-lg bg-encre text-fond text-lg font-semibold disabled:opacity-30"
+        className="min-h-cible rounded-lg bg-canard text-white text-lg font-semibold disabled:opacity-30"
       >
         Enregistrer
       </button>

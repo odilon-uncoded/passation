@@ -3,13 +3,20 @@ export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
-      // Fort contraste pour le plein soleil : encre presque noire sur blanc.
+      // Fort contraste pour le plein soleil : chaque couleur tient 4,5:1 au moins.
       colors: {
-        fond: '#FFFFFF',
-        encre: '#111111',
-        doux: '#4A4A4A', // texte secondaire, 9:1 sur blanc
-        surface: '#EFEFEF',
-        filet: '#C8C8C8',
+        fond: '#FFFFFF', // cartes et texte sur fond sombre
+        papier: '#F7F6F1', // le fond de l'écran, le crème de l'icône
+        encre: '#14232E',
+        doux: '#4F5B66', // texte secondaire, 6:1 sur papier
+        surface: '#ECEAE2',
+        filet: '#D6D2C6',
+        canard: '#0E6A8A', // couleur principale, 6:1 avec du blanc
+        canardclair: '#E3F1F6',
+        sommeil: '#4B3F8F', // 8,7:1 avec du blanc
+        sommeilclair: '#ECE9F7',
+        selle: '#8A5200', // 6,4:1 avec du blanc
+        selleclair: '#F8EDD9',
       },
       minHeight: { cible: '56px' },
       height: { cible: '56px' },

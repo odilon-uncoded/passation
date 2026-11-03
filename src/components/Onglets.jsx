@@ -21,10 +21,12 @@ export default function Onglets({ actif, onChange }) {
             aria-current={estActif ? 'page' : undefined}
             onClick={() => onChange(id)}
             className={`min-h-cible py-2 flex flex-col items-center justify-center gap-0.5 text-sm ${
-              estActif ? 'font-bold text-encre' : 'text-doux'
+              estActif ? 'font-bold text-canard' : 'text-doux'
             }`}
           >
-            <Icone size={26} weight={estActif ? 'bold' : 'light'} />
+            <span className={`px-5 py-0.5 rounded-full ${estActif ? 'bg-canardclair' : ''}`}>
+              <Icone size={26} weight={estActif ? 'bold' : 'light'} />
+            </span>
             {libelle}
           </button>
         )

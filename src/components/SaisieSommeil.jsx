@@ -26,7 +26,7 @@ export default function SaisieSommeil({ onMaintenant, onEnregistrer }) {
         <button
           type="button"
           onClick={onMaintenant}
-          className="min-h-cible rounded-lg bg-encre text-fond text-lg font-semibold"
+          className="min-h-cible rounded-lg bg-canard text-white text-lg font-semibold"
         >
           Il dort maintenant
         </button>
@@ -40,7 +40,7 @@ export default function SaisieSommeil({ onMaintenant, onEnregistrer }) {
           type="button"
           disabled={!champs}
           onClick={() => onEnregistrer(champs)}
-          className="min-h-cible px-4 rounded-lg bg-encre text-fond text-lg font-semibold disabled:opacity-30 shrink-0"
+          className="min-h-cible px-4 rounded-lg bg-canard text-white text-lg font-semibold disabled:opacity-30 shrink-0"
         >
           Confirmer
         </button>

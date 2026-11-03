@@ -35,7 +35,7 @@ export default function SaisieBiberon({ onMaintenant, onEnregistrer }) {
             type="button"
             disabled={!pret}
             onClick={() => onEnregistrer(quantite, ts)}
-            className="min-h-cible px-4 rounded-lg bg-encre text-fond text-lg font-semibold disabled:opacity-30 shrink-0"
+            className="min-h-cible px-4 rounded-lg bg-canard text-white text-lg font-semibold disabled:opacity-30 shrink-0"
           >
             Confirmer
           </button>
