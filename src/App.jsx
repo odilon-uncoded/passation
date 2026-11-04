@@ -5,6 +5,7 @@ import { CLE_EVENEMENTS } from './domaine/evenements'
 import { CLE_SANTE, santeConservees, santeDeEnfant } from './domaine/sante'
 import { CLE_CRISES, CLE_PROTOCOLES, protocoleValide } from './domaine/crise'
 import { CLE_DOLIPRANE, reglageValide } from './domaine/doliprane'
+import { CLE_REMISES, creerRemise, remiseValide, sansMasques } from './domaine/remise'
 import {
   CLE_ENFANTS,
   CLE_REPRISE,
@@ -77,6 +78,7 @@ export default function App() {
   const [crises, actionsCrises] = useLocalCollection(CLE_CRISES)
   const [reglagesDoliprane, actionsDoliprane] = useLocalCollection(CLE_DOLIPRANE)
   const [enfantsBruts, actionsEnfants] = useLocalCollection(CLE_ENFANTS)
+  const [remises, actionsRemises] = useLocalCollection(CLE_REMISES)
   const deviceId = useDeviceId()
   const [vue, setVue] = useState({ ecran: 'accueil' })
   const [reprise, setReprise] = useState(lireReprise)
@@ -128,11 +130,20 @@ export default function App() {
   if (vue.ecran === 'module') {
     const enfant = parId(vue.enfantId)
     if (enfant && vue.module === 'passation') {
+      const siens = evenementsDeEnfant(items, enfant, premierId)
+      const remise = remiseValide(remises.find((r) => r.id === enfant.id))
+      // Annuler, c'est réécrire la remise d'avant, ou l'enlever s'il n'y en avait pas.
+      const remettreAZero = () => {
+        actionsRemises.add(creerRemise(enfant.id, siens))
+        return () => (remise ? actionsRemises.add(remise) : actionsRemises.remove(enfant.id))
+      }
       return (
         <ModulePassation
           libelle={libelleDe(enfant)}
           prenom={enfant.prenom}
-          items={evenementsDeEnfant(items, enfant, premierId)}
+          items={sansMasques(siens, remise)}
+          remise={remise}
+          onRemettreAZero={remettreAZero}
           actions={actions}
           deviceId={deviceId}
           enfantId={enfant.id === premierId ? undefined : enfant.id}

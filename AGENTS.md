@@ -83,13 +83,21 @@ Décidés avec Odilon, pour un enfant asthmatique : savoir pendant une crise ce 
 - **Pas d'alarme** : l'app ne sonne pas (notifications hors périmètre). Utiliser le minuteur du téléphone.
 - **À faire** : résumé à copier du module Santé, suivi « après la crise » (N fois par jour pendant N jours).
 
+### Repartir de zéro (2026-11-04)
+
+Décidé avec Odilon, pour reprendre après des jours sans saisie (week-end, oubli).
+
+- **« Repartir de zéro »** en bas de la Journée de Passation, sous le résumé, loin de la saisie. Second tap pour confirmer, puis « Annuler ».
+- **On masque, on n'efface pas** (`src/domaine/remise.js`, `ps-remises`, une par enfant : `{ id: enfantId, le, masques: [id] }`). Les saisies existantes disparaissent de « Depuis le dernier... », de la Journée et du résumé ; un sommeil resté ouvert aussi. Elles restent dans le stockage (rétention 7 jours, export CSV inchangé).
+- On masque des saisies, pas une période : la nuit notée juste après (« de 20h à 7h ») reste visible.
+
 ## Données et confidentialité
 
 Les données concernent un mineur.
 
 - **Local-first** : tout reste sur l'appareil, en localStorage. Aucun serveur, aucun traceur, aucun CDN, polices système.
 - Ne collecter que ce qui est affiché. Le prénom est optionnel, dans sa propre clé, et ne figure jamais dans un événement ni dans l'export.
-- Clés préfixées `ps-`. `ps-enfants` porte les enfants et leurs suivis, `ps-reprise` le dernier endroit ouvert, `ps-evenements` la collection d'événements, `ps-device-id` l'identifiant d'appareil. `ps-source` (ancienne clé de l'interrupteur) et `ps-prenom` (repris une fois à la migration) ne sont plus utilisées.
+- Clés préfixées `ps-`. `ps-enfants` porte les enfants et leurs suivis, `ps-reprise` le dernier endroit ouvert, `ps-remises` les remises à zéro de Passation, `ps-evenements` la collection d'événements, `ps-device-id` l'identifiant d'appareil. `ps-source` (ancienne clé de l'interrupteur) et `ps-prenom` (repris une fois à la migration) ne sont plus utilisées.
 - **Rétention 7 jours, appliquée à la lecture seulement** (`evenementsConserves`). Jamais d'écriture destructive depuis un effet.
 - L'export CSV n'inclut l'identifiant d'appareil que sur demande explicite (`avecDeviceId`).
 - Sur iOS, l'app doit être installée sur l'écran d'accueil : dans un simple onglet Safari, le stockage peut être effacé après 7 jours sans visite.
