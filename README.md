@@ -16,7 +16,7 @@ Une page d'accueil avec une carte par enfant. Chaque enfant a ses modules, chois
 - Journée lisible d'un coup d'œil, saisies modifiables, résumé à copier en texte.
 
 **Santé** (suivi ponctuel d'un enfant)
-- Ventoline (nombre de bouffées), Doliprane (dose), température.
+- Ventoline (nombre de bouffées), médicaments saisis par l'utilisateur (dose), température.
 - Temps écoulé depuis la dernière prise, total des 24 dernières heures.
 - Protocole de crise saisi par l'utilisateur : chrono, palier en cours, heure prévue de la prochaine prise.
 - Résumé des 24 dernières heures à copier en texte.

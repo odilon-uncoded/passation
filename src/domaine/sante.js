@@ -7,14 +7,20 @@ import { idEvenement } from './evenements'
 // soustractions, elle ne dit jamais ce qu'il faut donner ni à quel rythme.
 //
 // Schéma d'un événement (collection `ps-sante`, toujours avec l'enfant) :
-// { id, type: 'ventoline' | 'doliprane' | 'temperature', timestamp, enfantId,
-//   deviceId, bouffees?, dose? + unite? (doliprane), degres? }
+// { id, type: 'ventoline' | 'medicament' | 'temperature', timestamp, enfantId,
+//   deviceId, bouffees?, degres?,
+//   medicamentId + nom + dose + unite (medicament) }
+//
+// Un médicament garde une copie de son nom : la prise reste lisible si la
+// fiche est renommée ou supprimée. Les anciennes prises `doliprane` (d'avant
+// les médicaments libres) restent telles quelles dans le stockage et se
+// lisent comme des prises du médicament « Doliprane » (`normaliserSante`).
 
 export const CLE_SANTE = 'ps-sante'
-export const TYPES_SANTE = ['ventoline', 'doliprane', 'temperature']
+export const TYPES_SANTE = ['ventoline', 'medicament', 'temperature']
 
-// Le Doliprane se note dans l'unité de l'ordonnance : mg ou ml.
-export const UNITES_DOSE = ['mg', 'ml']
+// Un médicament se note dans l'unité de l'ordonnance ou du PAI.
+export const UNITES_DOSE = ['mg', 'ml', 'gouttes', 'dose']
 
 export const BOUFFEES_RAPIDES = [1, 2, 3, 4, 5, 6]
 export const BOUFFEES_MAX = 20
@@ -34,8 +40,18 @@ export function creerVentoline({ bouffees, ...champs }) {
   return estValideSante({ ...base('ventoline', champs), bouffees })
 }
 
-export function creerDoliprane({ dose, unite, ...champs }) {
-  return estValideSante({ ...base('doliprane', champs), dose, unite })
+export function creerPrise({ medicament, dose, ...champs }) {
+  if (!medicament) return null
+  return estValideSante({ ...base('medicament', champs), medicamentId: medicament.id, nom: medicament.nom, dose, unite: medicament.unite })
+}
+
+// L'identifiant de la fiche « Doliprane » reprise de l'ancien réglage.
+export const idDoliprane = (enfantId) => `doliprane-${enfantId}`
+
+// Une ancienne prise de Doliprane se lit comme une prise de médicament.
+export function normaliserSante(e) {
+  if (!e || e.type !== 'doliprane') return e
+  return { ...e, type: 'medicament', medicamentId: idDoliprane(e.enfantId), nom: 'Doliprane' }
 }
 
 export function creerTemperature({ degres, ...champs }) {
@@ -54,8 +70,9 @@ export function parseDegres(texte) {
 
 export const formatDegres = (d) => d.toFixed(1).replace('.', ',')
 
-// "250" (mg) ou "5" / "7,5" (ml) vers un nombre, ou null. Bornes de saisie
-// pour écarter une faute de frappe, pas des seuils médicaux.
+// "250" (mg), "7,5" (ml), "3" (gouttes) ou "0,5" (dose) vers un nombre, ou
+// null. Bornes de saisie pour écarter une faute de frappe, pas des seuils
+// médicaux.
 export function parseDose(texte, unite) {
   if (typeof texte !== 'string') return null
   const t = texte.trim().replace(',', '.')
@@ -69,28 +86,52 @@ export function parseDose(texte, unite) {
     const n = Number(t)
     return n >= 0.1 && n <= 60 ? n : null
   }
+  if (unite === 'gouttes') {
+    if (!/^\d{1,3}$/.test(t)) return null
+    const n = Number(t)
+    return n >= 1 && n <= 100 ? n : null
+  }
+  if (unite === 'dose') {
+    if (!/^\d{1,2}(\.\d)?$/.test(t)) return null
+    const n = Number(t)
+    return n >= 0.1 && n <= 20 ? n : null
+  }
   return null
 }
 
-export const formatDose = (dose, unite) => `${String(dose).replace('.', ',')} ${unite}`
+// « 100 mg », « 7,5 ml », « 1 goutte », « 3 gouttes », « 0,5 dose », « 2 doses ».
+export function formatDose(dose, unite) {
+  const n = String(dose).replace('.', ',')
+  if (unite === 'gouttes') return `${n} goutte${dose >= 2 ? 's' : ''}`
+  if (unite === 'dose') return `${n} dose${dose >= 2 ? 's' : ''}`
+  return `${n} ${unite}`
+}
+
+// Le libellé de l'unité dans un formulaire.
+export const LIBELLES_UNITE = { mg: 'mg', ml: 'ml', gouttes: 'gouttes', dose: 'dose' }
 
 export function doseValide(dose, unite) {
   return typeof dose === 'number' && UNITES_DOSE.includes(unite) && parseDose(String(dose), unite) === dose
 }
 
-export function estValideSante(e) {
+export function estValideSante(brut) {
+  const e = normaliserSante(brut)
   if (!e || typeof e.id !== 'string' || !TYPES_SANTE.includes(e.type)) return null
   if (!Number.isFinite(e.timestamp) || typeof e.enfantId !== 'string' || !e.enfantId) return null
   if (e.type === 'ventoline' && !(Number.isInteger(e.bouffees) && e.bouffees > 0 && e.bouffees <= BOUFFEES_MAX)) return null
-  if (e.type === 'doliprane' && !doseValide(e.dose, e.unite)) return null
+  if (e.type === 'medicament') {
+    if (typeof e.medicamentId !== 'string' || typeof e.nom !== 'string' || !e.nom.trim()) return null
+    if (!doseValide(e.dose, e.unite)) return null
+  }
   if (e.type === 'temperature' && !(Number.isFinite(e.degres) && e.degres >= DEGRES_MIN && e.degres <= DEGRES_MAX)) return null
   return e
 }
 
-// Rétention de 7 jours à la lecture, comme pour Passation.
+// Rétention de 7 jours à la lecture, comme pour Passation. Les anciennes
+// prises de Doliprane ressortent en prises de médicament.
 export function santeConservees(items, maintenant = Date.now()) {
   const limite = maintenant - RETENTION_MS
-  return items.filter((e) => estValideSante(e) && e.timestamp > limite)
+  return items.map(estValideSante).filter((e) => e && e.timestamp > limite)
 }
 
 export const santeDeEnfant = (items, enfantId) => items.filter((e) => e.enfantId === enfantId)
@@ -137,7 +178,7 @@ export const libelleBouffees = (n) => pluriel(n, 'bouffée')
 export function libelleSaisieSante(e) {
   const h = heureCourte(e.timestamp)
   if (e.type === 'ventoline') return `Ventoline ${libelleBouffees(e.bouffees)} à ${h}`
-  if (e.type === 'doliprane') return `Doliprane ${formatDose(e.dose, e.unite)} à ${h}`
+  if (e.type === 'medicament') return `${e.nom} ${formatDose(e.dose, e.unite)} à ${h}`
   return `Température ${formatDegres(e.degres)} °C à ${h}`
 }
 
@@ -146,7 +187,7 @@ export function ligneFriseSante(e, maintenant = Date.now()) {
   const heure = `${jourRelatif(e.timestamp, maintenant)}${heureCourte(e.timestamp)}`
   let texte
   if (e.type === 'ventoline') texte = `Ventoline ${libelleBouffees(e.bouffees)}`
-  else if (e.type === 'doliprane') texte = `Doliprane ${formatDose(e.dose, e.unite)}`
+  else if (e.type === 'medicament') texte = `${e.nom} ${formatDose(e.dose, e.unite)}`
   else texte = `Température ${formatDegres(e.degres)} °C`
   return { heure, texte }
 }
@@ -166,7 +207,7 @@ export function patchEditionSante(e, v, maintenant = Date.now()) {
   if (!v.heure) return null
   const patch = { timestamp: timestampDepuisHeure(v.heure, maintenant) }
   if (e.type === 'ventoline') patch.bouffees = v.bouffees
-  else if (e.type === 'doliprane') patch.dose = parseDose(v.dose, e.unite)
+  else if (e.type === 'medicament') patch.dose = parseDose(v.dose, e.unite)
   else patch.degres = parseDegres(v.degres)
   return estValideSante({ ...e, ...patch }) ? patch : null
 }

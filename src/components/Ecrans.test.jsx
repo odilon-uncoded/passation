@@ -122,3 +122,49 @@ describe('Résumé (en bas de la Journée)', () => {
   })
 
 })
+
+describe('Repartir de zéro', () => {
+  const vendredi = ev({ type: 'biberon', timestamp: at(18, 17, 0), quantite: 120 })
+  const oublie = ev({ type: 'sommeil', timestamp: at(18, 19, 0) })
+
+  it('masque les saisies au second tap, sans rien effacer, et Annuler les rend', () => {
+    semer([vendredi, oublie])
+    renderPassation()
+    expect(screen.getByRole('button', { name: 'Réveil' })).toBeInTheDocument()
+    tap('Journée')
+    tap('Repartir de zéro')
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    tap('Toucher encore pour repartir de zéro')
+    expect(screen.getByText("Rien de noté aujourd'hui.")).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Reparti de zéro à 17h00')
+    expect(stocke()).toHaveLength(2)
+
+    tap('Annuler')
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+  })
+
+  it('« Depuis le dernier... » repart à vide, plus de sommeil ouvert', () => {
+    semer([vendredi, oublie])
+    renderPassation()
+    tap('Journée')
+    tap('Repartir de zéro')
+    tap('Toucher encore pour repartir de zéro')
+    tap('Maintenant')
+    expect(screen.getByRole('button', { name: 'Sommeil' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Réveil' })).toBeNull()
+    expect(screen.getByLabelText('Biberon')).not.toHaveTextContent('17h00')
+  })
+
+  it('une saisie faite après la remise reste visible', () => {
+    semer([vendredi])
+    renderPassation()
+    tap('Journée')
+    tap('Repartir de zéro')
+    tap('Toucher encore pour repartir de zéro')
+    tap('Maintenant')
+    tap('Biberon')
+    tap('150')
+    tap('Journée')
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['17h00Biberon 150 ml'])
+  })
+})

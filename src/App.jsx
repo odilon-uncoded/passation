@@ -4,7 +4,8 @@ import { useDeviceId } from './hooks/useDeviceId'
 import { CLE_EVENEMENTS } from './domaine/evenements'
 import { CLE_SANTE, santeConservees, santeDeEnfant } from './domaine/sante'
 import { CLE_CRISES, CLE_PROTOCOLES, protocoleValide } from './domaine/crise'
-import { CLE_DOLIPRANE, reglageValide } from './domaine/doliprane'
+import { CLE_DOLIPRANE, CLE_MEDICAMENTS, ficheDepuisReglageDoliprane, medicamentsDeEnfant } from './domaine/medicaments'
+import { CLE_REMISES, creerRemise, remiseValide, sansMasques } from './domaine/remise'
 import {
   CLE_ENFANTS,
   CLE_REPRISE,
@@ -58,6 +59,19 @@ function migrerEnfants() {
   return true
 }
 
+// L'ancien réglage Doliprane (un par enfant) devient une fiche médicament
+// « Doliprane », une seule fois, avant la première lecture. Les anciennes
+// prises ne bougent pas : elles se lisent comme des prises de cette fiche.
+function migrerDoliprane() {
+  if (lire(CLE_MEDICAMENTS) !== null) return true
+  try {
+    const anciens = JSON.parse(lire(CLE_DOLIPRANE) ?? '[]')
+    const fiches = Array.isArray(anciens) ? anciens.map(ficheDepuisReglageDoliprane).filter(Boolean) : []
+    if (fiches.length) ecrire(CLE_MEDICAMENTS, JSON.stringify(fiches))
+  } catch { /* réglage illisible : rien à reprendre */ }
+  return true
+}
+
 function lireReprise() {
   try {
     const r = JSON.parse(lire(CLE_REPRISE) ?? 'null')
@@ -71,12 +85,14 @@ function lireReprise() {
 // ne partage pas son état entre deux instances.
 export default function App() {
   useState(migrerEnfants)
+  useState(migrerDoliprane)
   const [items, actions] = useLocalCollection(CLE_EVENEMENTS)
   const [sante, actionsSante] = useLocalCollection(CLE_SANTE)
   const [protocoles, actionsProtocoles] = useLocalCollection(CLE_PROTOCOLES)
   const [crises, actionsCrises] = useLocalCollection(CLE_CRISES)
-  const [reglagesDoliprane, actionsDoliprane] = useLocalCollection(CLE_DOLIPRANE)
+  const [medicaments, actionsMedicaments] = useLocalCollection(CLE_MEDICAMENTS)
   const [enfantsBruts, actionsEnfants] = useLocalCollection(CLE_ENFANTS)
+  const [remises, actionsRemises] = useLocalCollection(CLE_REMISES)
   const deviceId = useDeviceId()
   const [vue, setVue] = useState({ ecran: 'accueil' })
   const [reprise, setReprise] = useState(lireReprise)
@@ -128,11 +144,20 @@ export default function App() {
   if (vue.ecran === 'module') {
     const enfant = parId(vue.enfantId)
     if (enfant && vue.module === 'passation') {
+      const siens = evenementsDeEnfant(items, enfant, premierId)
+      const remise = remiseValide(remises.find((r) => r.id === enfant.id))
+      // Annuler, c'est réécrire la remise d'avant, ou l'enlever s'il n'y en avait pas.
+      const remettreAZero = () => {
+        actionsRemises.add(creerRemise(enfant.id, siens))
+        return () => (remise ? actionsRemises.add(remise) : actionsRemises.remove(enfant.id))
+      }
       return (
         <ModulePassation
           libelle={libelleDe(enfant)}
           prenom={enfant.prenom}
-          items={evenementsDeEnfant(items, enfant, premierId)}
+          items={sansMasques(siens, remise)}
+          remise={remise}
+          onRemettreAZero={remettreAZero}
           actions={actions}
           deviceId={deviceId}
           enfantId={enfant.id === premierId ? undefined : enfant.id}
@@ -159,8 +184,8 @@ export default function App() {
           actionsProtocoles={actionsProtocoles}
           crises={crises}
           actionsCrises={actionsCrises}
-          reglageDoliprane={reglageValide(reglagesDoliprane.find((r) => r.id === enfant.id))}
-          actionsDoliprane={actionsDoliprane}
+          medicaments={medicamentsDeEnfant(medicaments, enfant.id)}
+          actionsMedicaments={actionsMedicaments}
         />
       )
     }

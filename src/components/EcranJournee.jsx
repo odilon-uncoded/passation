@@ -6,6 +6,7 @@ import { formatDuree } from '../domaine/temps'
 import { useMaintenant } from '../hooks/useMaintenant'
 import EditeurEvenement from './EditeurEvenement'
 import BlocResume from './BlocResume'
+import RepartirDeZero from './RepartirDeZero'
 
 const ICONES = { biberon: Drop, selle: Baby, sommeil: Moon }
 const PASTILLES = {
@@ -17,7 +18,8 @@ const TITRES = { biberon: 'Biberon', selle: 'Selle', sommeil: 'Sommeil' }
 
 // La journée depuis minuit, dans l'ordre. Toucher une ligne l'ouvre pour la
 // corriger ou la supprimer. En bas, le résumé à copier pour l'autre parent.
-export default function EcranJournee({ items, actions, prenom, actifs = ['biberon', 'sommeil', 'selle'] }) {
+export default function EcranJournee({ items, actions, prenom, actifs = ['biberon', 'sommeil', 'selle'], remise, onRemettreAZero }) {
+  const [annulerRemise, setAnnulerRemise] = useState(null)
   const maintenant = useMaintenant()
   const [edite, setEdite] = useState(null)
   const jour = evenementsDuJour(items, maintenant)
@@ -90,6 +92,13 @@ export default function EcranJournee({ items, actions, prenom, actifs = ['bibero
         </ol>
       )}
       <BlocResume items={items} prenom={prenom} actifs={actifs} />
+      {onRemettreAZero && (
+        <RepartirDeZero
+          remise={remise}
+          onRemettre={() => setAnnulerRemise(() => onRemettreAZero())}
+          onAnnuler={() => annulerRemise?.()}
+        />
+      )}
     </section>
   )
 }

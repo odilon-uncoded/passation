@@ -54,7 +54,7 @@ describe('texteResumeSante', () => {
 
   it('rien de noté : des lignes « aucune »', () => {
     expect(texteResumeSante([], maintenant, 'Noa')).toBe(
-      'Noa, dernières 24 h, à 17h00\nVentoline : aucune.\nDoliprane : aucun.\nTempérature : aucune.'
+      'Noa, dernières 24 h, à 17h00\nVentoline : aucune.\nMédicaments : aucun.\nTempérature : aucune.'
     )
   })
 
@@ -72,8 +72,22 @@ describe('texteResumeSante', () => {
 
   it('ne parle que des suivis actifs, ml additionnés', () => {
     const items = [d(8, 0, 7.5, 'ml'), d(14, 0, 7.5, 'ml'), v(21, 9, 0, 2)]
-    expect(texteResumeSante(items, maintenant, 'Noa', ['doliprane'])).toBe(
+    expect(texteResumeSante(items, maintenant, 'Noa', ['medicament'])).toBe(
       'Noa, dernières 24 h, à 17h00\nDoliprane : 8h00 (7,5 ml), 14h00 (7,5 ml). Total : 15 ml.'
+    )
+  })
+
+  it('une ligne par médicament, avec le nom saisi', () => {
+    const m = (h, medicamentId, nom, dose, unite) => ({
+      id: `m${h}`, type: 'medicament', medicamentId, nom, timestamp: at(21, h, 0), enfantId: 'e2', dose, unite,
+    })
+    const items = [m(8, 'a', 'Sirop A', 3, 'gouttes'), m(9, 'b', 'Comprimé B', 0.5, 'dose'), m(12, 'a', 'Sirop A', 2, 'gouttes')]
+    expect(texteResumeSante(items, maintenant, '', ['medicament'])).toBe(
+      [
+        'dernières 24 h, à 17h00',
+        'Sirop A : 8h00 (3 gouttes), 12h00 (2 gouttes). Total : 5 gouttes.',
+        'Comprimé B : 9h00 (0,5 dose). Total : 0,5 dose.',
+      ].join('\n')
     )
   })
 })

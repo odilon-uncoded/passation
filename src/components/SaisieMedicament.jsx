@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatDose, libelleSaisieSante, parseDose } from '../domaine/sante'
+import { LIBELLES_UNITE, formatDose, libelleSaisieSante, parseDose } from '../domaine/sante'
 import ChoixQuand, { tsDepuisQuand } from './ChoixQuand'
 
 const bouton = (actif) =>
@@ -8,24 +8,13 @@ const bouton = (actif) =>
   }`
 
 // Maintenant : choisir la dose enregistre tout de suite (bandeau Annuler).
-// Une autre heure : récapitulatif à confirmer. La dose habituelle vient du
-// réglage saisi ; on peut toujours taper une autre dose.
-export default function SaisieDoliprane({ reglage, onMaintenant, onEnregistrer, onRegler }) {
+// Une autre heure : récapitulatif à confirmer. La dose habituelle vient de la
+// fiche ; on peut toujours taper une autre dose.
+export default function SaisieMedicament({ medicament: reglage, onMaintenant, onEnregistrer }) {
   const [quand, setQuand] = useState('maintenant')
   const [heure, setHeure] = useState('')
   const [dose, setDose] = useState(null)
   const [libre, setLibre] = useState('')
-
-  if (!reglage) {
-    return (
-      <div className="flex flex-col gap-3">
-        <p className="text-lg">Choisis d'abord l'unité de la dose (mg ou ml), d'après l'ordonnance.</p>
-        <button type="button" onClick={onRegler} className="min-h-cible rounded-xl bg-doli text-white text-lg font-semibold">
-          Régler le Doliprane
-        </button>
-      </div>
-    )
-  }
 
   const unite = reglage.unite
   const manuel = quand !== 'maintenant'
@@ -65,8 +54,8 @@ export default function SaisieDoliprane({ reglage, onMaintenant, onEnregistrer, 
             type="text"
             inputMode="decimal"
             autoComplete="off"
-            placeholder={`Autre dose (${unite})`}
-            aria-label={`Autre dose en ${unite}`}
+            placeholder="Autre dose"
+            aria-label={`Autre dose en ${LIBELLES_UNITE[unite]}`}
             value={libre}
             onChange={(e) => setLibre(e.target.value)}
             className="flex-1 min-w-0 min-h-cible rounded-xl border-2 border-filet px-3 text-lg bg-fond"
@@ -83,7 +72,7 @@ export default function SaisieDoliprane({ reglage, onMaintenant, onEnregistrer, 
       {manuel && (
         <div aria-label="Récapitulatif" className="shrink-0 rounded-lg bg-fond border-2 border-encre p-2 flex items-center gap-2">
           <p className="flex-1 min-w-0 text-base font-semibold leading-snug">
-            {pret ? libelleSaisieSante({ type: 'doliprane', dose, unite, timestamp: ts }) : 'Choisis l’heure et la dose.'}
+            {pret ? libelleSaisieSante({ type: 'medicament', nom: reglage.nom, dose, unite, timestamp: ts }) : 'Choisis l’heure et la dose.'}
           </p>
           <button
             type="button"

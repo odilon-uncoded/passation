@@ -1,26 +1,52 @@
 import { useState } from 'react'
-import { INTERVALLE_H_MAX, PRISES_MAX, brouillonDepuisReglage, reglageDepuisBrouillon } from '../domaine/doliprane'
-import { UNITES_DOSE } from '../domaine/sante'
+import {
+  INTERVALLE_H_MAX,
+  NOM_MAX,
+  PRISES_MAX,
+  brouillonDepuisMedicament,
+  idMedicament,
+  medicamentDepuisBrouillon,
+} from '../domaine/medicaments'
+import { LIBELLES_UNITE, UNITES_DOSE } from '../domaine/sante'
 
 const champ = 'min-h-cible rounded-xl border-2 border-filet bg-fond px-3 text-lg w-full'
 
-// Le réglage Doliprane, saisi par Odilon à partir de l'ordonnance. Seule
-// l'unité est obligatoire ; tout le reste est facultatif et vide au départ :
+// Une fiche médicament, saisie d'après l'ordonnance ou le PAI. Le nom et
+// l'unité sont obligatoires ; tout le reste est facultatif et vide au départ :
 // l'app ne propose aucune dose ni aucun intervalle.
-export default function EditeurDoliprane({ reglage, enfantId, onEnregistrer, onRetour }) {
-  const [b, setB] = useState(() => brouillonDepuisReglage(reglage))
-  const resultat = reglageDepuisBrouillon(b, enfantId)
+export default function EditeurMedicament({ medicament, enfantId, onEnregistrer, onSupprimer, onRetour }) {
+  const [b, setB] = useState(() => brouillonDepuisMedicament(medicament))
+  const [ident] = useState(() => ({
+    id: medicament?.id ?? idMedicament(),
+    enfantId,
+    creeLe: medicament?.creeLe ?? Date.now(),
+  }))
+  const [supprimer, setSupprimer] = useState(false)
+  const resultat = medicamentDepuisBrouillon(b, ident)
   const maj = (patch) => setB((x) => ({ ...x, ...patch }))
 
   return (
-    <section aria-labelledby="doli-titre" className="flex flex-col gap-5 pb-6">
-      <h1 id="doli-titre" className="text-2xl font-bold">
-        Réglage Doliprane
+    <section aria-labelledby="medicament-titre" className="flex flex-col gap-5 pb-6">
+      <h1 id="medicament-titre" className="text-2xl font-bold">
+        {medicament ? medicament.nom : 'Ajouter un médicament'}
       </h1>
       <p className="text-lg text-doux">
-        Recopie ce qui est écrit sur l'ordonnance. L'app ne propose aucune valeur et ne conseille rien : elle note les
-        prises, additionne sur 24 h et affiche tes réglages.
+        Recopie ce qui est écrit sur l'ordonnance ou le PAI. L'app ne propose aucune valeur et ne conseille rien : elle
+        note les prises, additionne sur 24 h et affiche tes réglages.
       </p>
+
+      <label className="flex flex-col gap-1">
+        <span className="font-semibold">Nom</span>
+        <input
+          type="text"
+          autoComplete="off"
+          aria-label="Nom du médicament"
+          maxLength={NOM_MAX}
+          value={b.nom}
+          onChange={(e) => maj({ nom: e.target.value })}
+          className={champ}
+        />
+      </label>
 
       <div role="radiogroup" aria-label="Unité de la dose" className="flex flex-col gap-2">
         <p className="font-semibold">Unité de la dose</p>
@@ -38,7 +64,7 @@ export default function EditeurDoliprane({ reglage, enfantId, onEnregistrer, onR
                   actif ? 'bg-doli border-doli text-white' : 'bg-fond border-filet text-encre'
                 }`}
               >
-                {u}
+                {LIBELLES_UNITE[u]}
               </button>
             )
           })}
@@ -57,7 +83,7 @@ export default function EditeurDoliprane({ reglage, enfantId, onEnregistrer, onR
             onChange={(e) => maj({ dose: e.target.value })}
             className={champ}
           />
-          <span className="text-lg text-doux w-8">{b.unite}</span>
+          <span className="text-lg text-doux shrink-0">{b.unite && LIBELLES_UNITE[b.unite]}</span>
         </span>
         <span className="text-doux">Pour la noter en un tap.</span>
       </label>
@@ -104,6 +130,18 @@ export default function EditeurDoliprane({ reglage, enfantId, onEnregistrer, onR
       <button type="button" onClick={onRetour} className="min-h-cible rounded-2xl border-2 border-filet bg-fond text-lg font-semibold">
         Retour
       </button>
+      {medicament && (
+        <>
+          {supprimer && <p className="text-lg">Les prises déjà notées restent, avec leur nom.</p>}
+          <button
+            type="button"
+            onClick={() => (supprimer ? onSupprimer() : setSupprimer(true))}
+            className="min-h-cible rounded-2xl border-2 border-encre bg-fond text-lg font-semibold"
+          >
+            {supprimer ? 'Toucher encore pour supprimer' : 'Supprimer ce médicament'}
+          </button>
+        </>
+      )}
     </section>
   )
 }
