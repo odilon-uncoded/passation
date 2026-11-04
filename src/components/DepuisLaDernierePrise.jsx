@@ -1,12 +1,12 @@
 import { Pill, Thermometer, Wind } from '@phosphor-icons/react'
 import { formatDuree, heureCourte, jourRelatif } from '../domaine/temps'
 import { derniereTemperature, formatDegres, formatDose, libelleBouffees, resumeVentoline } from '../domaine/sante'
-import { resumeDoliprane } from '../domaine/doliprane'
+import { MEDICAMENTS_MAX, resumeMedicament } from '../domaine/medicaments'
 import { useMaintenant } from '../hooks/useMaintenant'
 
-// Les faits du Doliprane : la dernière prise, le total des 24 h, puis ce que
-// disent les réglages saisis, toujours présentés comme tels.
-function lignesDoliprane(doli, reglage, maintenant) {
+// Les faits d'un médicament : la dernière prise, le total des 24 h, puis ce
+// que disent les réglages saisis, toujours présentés comme tels.
+function lignesMedicament(doli, reglage, maintenant) {
   if (!doli.dernier) return []
   const total = doli.totaux.map((t) => formatDose(t.total, t.unite)).join(' + ')
   const lignes = [
@@ -55,11 +55,10 @@ function Carte({ Icone, pastille, titre, valeur, vide, lignes, action }) {
 // Le haut de l'écran Maintenant du module Santé : ce qui s'est passé, en faits.
 // Aucun seuil, aucun conseil : la durée depuis la dernière prise, l'écart avec
 // la prise d'avant et le total des dernières 24 h.
-export default function DepuisLaDernierePrise({ items, actifs, reglageDoliprane, onReglerDoliprane }) {
+export default function DepuisLaDernierePrise({ items, actifs, medicaments = [], onModifierMedicament, onAjouterMedicament }) {
   const maintenant = useMaintenant()
   const vent = resumeVentoline(items, maintenant)
   const temp = derniereTemperature(items, maintenant)
-  const doli = resumeDoliprane(items, reglageDoliprane, maintenant)
 
   return (
     <section aria-labelledby="sante-titre" className="flex flex-col gap-4">
@@ -85,25 +84,31 @@ export default function DepuisLaDernierePrise({ items, actifs, reglageDoliprane,
             }
           />
         )}
-        {actifs.includes('doliprane') && (
-          <Carte
-            Icone={Pill}
-            pastille="bg-doliclair text-doli"
-            titre="Doliprane"
-            vide={!doli.dernier}
-            valeur={doli.dernier ? `il y a ${formatDuree(doli.depuis)}` : 'Rien de noté'}
-            lignes={lignesDoliprane(doli, reglageDoliprane, maintenant)}
-            action={
-              <button
-                type="button"
-                onClick={onReglerDoliprane}
-                className="self-start min-h-cible text-doux font-medium underline underline-offset-4"
-              >
-                {reglageDoliprane ? 'Modifier le réglage' : 'Régler le Doliprane'}
-              </button>
-            }
-          />
-        )}
+        {actifs.includes('medicament') &&
+          medicaments.map((m) => {
+            const r = resumeMedicament(items, m, maintenant)
+            return (
+              <Carte
+                key={m.id}
+                Icone={Pill}
+                pastille="bg-doliclair text-doli"
+                titre={m.nom}
+                vide={!r.dernier}
+                valeur={r.dernier ? `il y a ${formatDuree(r.depuis)}` : 'Rien de noté'}
+                lignes={lignesMedicament(r, m, maintenant)}
+                action={
+                  <button
+                    type="button"
+                    aria-label={`Modifier ${m.nom}`}
+                    onClick={() => onModifierMedicament(m)}
+                    className="self-start min-h-cible text-doux font-medium underline underline-offset-4"
+                  >
+                    Modifier
+                  </button>
+                }
+              />
+            )
+          })}
         {actifs.includes('temperature') && (
           <Carte
             Icone={Thermometer}
@@ -115,6 +120,15 @@ export default function DepuisLaDernierePrise({ items, actifs, reglageDoliprane,
           />
         )}
       </ul>
+      {actifs.includes('medicament') && medicaments.length < MEDICAMENTS_MAX && (
+        <button
+          type="button"
+          onClick={onAjouterMedicament}
+          className="self-start min-h-cible px-1 text-doux font-medium underline underline-offset-4"
+        >
+          Ajouter un médicament
+        </button>
+      )}
     </section>
   )
 }

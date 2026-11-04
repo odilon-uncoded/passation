@@ -15,13 +15,13 @@ export const ITEMS = [
   { id: 'sommeil', libelle: 'Sommeil', module: 'passation' },
   { id: 'selle', libelle: 'Selle', module: 'passation' },
   { id: 'ventoline', libelle: 'Ventoline', module: 'sante' },
-  { id: 'doliprane', libelle: 'Doliprane', module: 'sante' },
+  { id: 'medicament', libelle: 'Médicaments', module: 'sante' },
   { id: 'temperature', libelle: 'Température', module: 'sante' },
 ]
 
 export const MODULES = [
   { id: 'passation', libelle: 'Passation', detail: 'Biberon, sommeil, selle' },
-  { id: 'sante', libelle: 'Santé', detail: 'Ventoline, Doliprane, température' },
+  { id: 'sante', libelle: 'Santé', detail: 'Ventoline, médicaments, température' },
 ]
 
 export const ITEMS_PASSATION = ITEMS.filter((i) => i.module === 'passation').map((i) => i.id)
@@ -30,10 +30,14 @@ const idItems = ITEMS.map((i) => i.id)
 
 export const idEnfant = () => `e-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
 
+// Les anciens noms de suivis : « doliprane » est devenu « medicament ».
+const ALIAS = { doliprane: 'medicament' }
+
 // Ne garde que des suivis connus, sans doublon, dans l'ordre du catalogue.
 export function itemsValides(items) {
   if (!Array.isArray(items)) return []
-  return idItems.filter((id) => items.includes(id))
+  const ids = items.map((id) => ALIAS[id] ?? id)
+  return idItems.filter((id) => ids.includes(id))
 }
 
 export function creerEnfant({ prenom = '', items, creeLe = Date.now() }) {

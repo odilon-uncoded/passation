@@ -1,7 +1,8 @@
 import { SELLE_TYPES } from './evenements'
 import { evenementsDuJour } from './journee'
 import { heureCourte, formatDuree, estAvantAujourdhui, jourRelatif } from './temps'
-import { UNITES_DOSE, dernieres24h, formatDegres, formatDose, libelleBouffees } from './sante'
+import { dernieres24h, formatDegres, formatDose, libelleBouffees } from './sante'
+import { totauxParUnite } from './medicaments'
 
 function enTete(prenom, maintenant) {
   const date = new Date(maintenant).toLocaleDateString('fr-FR', {
@@ -49,7 +50,7 @@ export function texteResume(items, maintenant = Date.now(), prenom = '', actifs 
 // message. Que des faits notés (heures, doses, totaux), aucun commentaire.
 const heureSante = (e, maintenant) => `${jourRelatif(e.timestamp, maintenant)}${heureCourte(e.timestamp)}`
 
-export function texteResumeSante(items, maintenant = Date.now(), prenom = '', actifs = ['ventoline', 'doliprane', 'temperature']) {
+export function texteResumeSante(items, maintenant = Date.now(), prenom = '', actifs = ['ventoline', 'medicament', 'temperature']) {
   const liste = dernieres24h(items, maintenant)
   const deType = (t) => liste.filter((e) => e.type === t)
   const nom = prenom?.trim()
@@ -61,14 +62,17 @@ export function texteResumeSante(items, maintenant = Date.now(), prenom = '', ac
       const total = l.reduce((n, e) => n + e.bouffees, 0)
       return `Ventoline : ${l.map((e) => `${heureSante(e, maintenant)} (${e.bouffees})`).join(', ')}. Total : ${libelleBouffees(total)}.`
     },
-    doliprane: () => {
-      const l = deType('doliprane')
-      if (!l.length) return 'Doliprane : aucun.'
-      const totaux = UNITES_DOSE.map((u) => {
-        const somme = l.filter((e) => e.unite === u).reduce((n, e) => n + e.dose, 0)
-        return somme > 0 ? formatDose(Math.round(somme * 10) / 10, u) : null
-      }).filter(Boolean)
-      return `Doliprane : ${l.map((e) => `${heureSante(e, maintenant)} (${formatDose(e.dose, e.unite)})`).join(', ')}. Total : ${totaux.join(' + ')}.`
+    medicament: () => {
+      const l = deType('medicament')
+      if (!l.length) return ['Médicaments : aucun.']
+      // Une ligne par médicament, dans l'ordre de la première prise.
+      const ids = [...new Set(l.map((e) => e.medicamentId))]
+      return ids.map((id) => {
+        const prises = l.filter((e) => e.medicamentId === id)
+        const nom = prises[prises.length - 1].nom
+        const total = totauxParUnite(prises).map((t) => formatDose(t.total, t.unite)).join(' + ')
+        return `${nom} : ${prises.map((e) => `${heureSante(e, maintenant)} (${formatDose(e.dose, e.unite)})`).join(', ')}. Total : ${total}.`
+      })
     },
     temperature: () => {
       const l = deType('temperature')
@@ -76,5 +80,5 @@ export function texteResumeSante(items, maintenant = Date.now(), prenom = '', ac
       return `Température : ${l.map((e) => `${heureSante(e, maintenant)} (${formatDegres(e.degres)} °C)`).join(', ')}.`
     },
   }
-  return [tete, ...['ventoline', 'doliprane', 'temperature'].filter((t) => actifs.includes(t)).map((t) => lignes[t]())].join('\n')
+  return [tete, ...['ventoline', 'medicament', 'temperature'].filter((t) => actifs.includes(t)).flatMap((t) => lignes[t]())].join('\n')
 }

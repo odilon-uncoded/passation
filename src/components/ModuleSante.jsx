@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import CarteCrise from './CarteCrise'
 import DepuisLaDernierePrise from './DepuisLaDernierePrise'
-import EditeurDoliprane from './EditeurDoliprane'
+import EditeurMedicament from './EditeurMedicament'
 import EditeurProtocole from './EditeurProtocole'
 import EcranJourneeSante from './EcranJourneeSante'
 import EnteteModule from './EnteteModule'
@@ -24,10 +24,12 @@ export default function ModuleSante({
   actionsProtocoles,
   crises,
   actionsCrises,
-  reglageDoliprane,
-  actionsDoliprane,
+  medicaments,
+  actionsMedicaments,
 }) {
   const [ecran, setEcran] = useState('maintenant')
+  // La fiche ouverte dans l'éditeur : un identifiant, ou 'nouveau'.
+  const [fiche, setFiche] = useState(null)
   // Redessiné chaque minute : le bouton « Noter N bouffées » suit le palier.
   const maintenant = useMaintenant()
   const crise = criseEnCours(crises, enfantId, maintenant)
@@ -39,17 +41,32 @@ export default function ModuleSante({
   }
   const terminer = () => actionsCrises.update(crise.id, { fin: Date.now() })
 
-  if (ecran === 'doliprane') {
+  const ouvrirFiche = (id) => {
+    setFiche(id)
+    setEcran('medicament')
+  }
+  const retour = () => {
+    setFiche(null)
+    setEcran('maintenant')
+  }
+
+  if (ecran === 'medicament') {
+    const medicament = medicaments.find((m) => m.id === fiche) ?? null
     return (
       <div className="h-dvh overflow-y-auto bg-papier px-4 pt-[max(0.5rem,env(safe-area-inset-top))]">
         <EnteteModule libelle={libelle} module="Santé" onAccueil={onAccueil} />
-        <EditeurDoliprane
-          reglage={reglageDoliprane}
+        <EditeurMedicament
+          key={fiche}
+          medicament={medicament}
           enfantId={enfantId}
-          onRetour={() => setEcran('maintenant')}
-          onEnregistrer={(r) => {
-            actionsDoliprane.add(r)
-            setEcran('maintenant')
+          onRetour={retour}
+          onEnregistrer={(m) => {
+            actionsMedicaments.add(m)
+            retour()
+          }}
+          onSupprimer={() => {
+            actionsMedicaments.remove(medicament.id)
+            retour()
           }}
         />
       </div>
@@ -93,8 +110,9 @@ export default function ModuleSante({
             <DepuisLaDernierePrise
               items={items}
               actifs={actifs}
-              reglageDoliprane={reglageDoliprane}
-              onReglerDoliprane={() => setEcran('doliprane')}
+              medicaments={medicaments}
+              onModifierMedicament={(m) => ouvrirFiche(m.id)}
+              onAjouterMedicament={() => ouvrirFiche('nouveau')}
             />
           </div>
         )}
@@ -108,8 +126,8 @@ export default function ModuleSante({
           enfantId={enfantId}
           actifs={actifs}
           crise={crise ? { bouffees: etatCrise(crise, maintenant).palier.bouffees, onFin: terminer } : null}
-          reglageDoliprane={reglageDoliprane}
-          onReglerDoliprane={() => setEcran('doliprane')}
+          medicaments={medicaments}
+          onAjouterMedicament={() => ouvrirFiche('nouveau')}
         />
       )}
       <Onglets actif={ecran} onChange={setEcran} />

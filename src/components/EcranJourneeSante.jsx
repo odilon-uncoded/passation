@@ -5,13 +5,13 @@ import { useMaintenant } from '../hooks/useMaintenant'
 import EditeurSante from './EditeurSante'
 import BlocResumeSante from './BlocResumeSante'
 
-const ICONES = { ventoline: Wind, doliprane: Pill, temperature: Thermometer }
+const ICONES = { ventoline: Wind, medicament: Pill, temperature: Thermometer }
 const PASTILLES = {
   ventoline: 'bg-ventolineclair text-ventoline',
-  doliprane: 'bg-doliclair text-doli',
+  medicament: 'bg-doliclair text-doli',
   temperature: 'bg-tempclair text-temp',
 }
-const TITRES = { ventoline: 'Ventoline', doliprane: 'Doliprane', temperature: 'Température' }
+const TITRES = { ventoline: 'Ventoline', medicament: 'Médicament', temperature: 'Température' }
 
 // Les dernières 24 h, dans l'ordre. Toucher une ligne l'ouvre pour la
 // corriger ou la supprimer.
@@ -23,9 +23,9 @@ export default function EcranJourneeSante({ items, actions, actifs, prenom }) {
 
   if (evenementEdite) {
     return (
-      <section aria-label={`Modifier : ${TITRES[evenementEdite.type]}`} className="flex flex-col gap-4">
+      <section aria-label={`Modifier : ${evenementEdite.nom ?? TITRES[evenementEdite.type]}`} className="flex flex-col gap-4">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">{TITRES[evenementEdite.type]}</h1>
+          <h1 className="text-2xl font-bold">{evenementEdite.nom ?? TITRES[evenementEdite.type]}</h1>
           <button
             type="button"
             aria-label="Fermer"

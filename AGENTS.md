@@ -73,13 +73,13 @@ Décidés avec Odilon. Le module Médicaments (Ventoline, Doliprane, températur
 
 Décidés avec Odilon, pour un enfant asthmatique : savoir pendant une crise ce qui a été donné et quand. Ponctuel : pas de traitement de fond dans l'app.
 
-- **Module Santé** (`MODULES`, `src/domaine/sante.js`), activable par enfant à l'onboarding. Suivis : **Ventoline** (bouffées), **Doliprane** (dose en mg ou ml), **Température** (degrés). Collection `ps-sante`, toujours avec `enfantId`. Rétention 7 jours, à la lecture.
+- **Module Santé** (`MODULES`, `src/domaine/sante.js`), activable par enfant à l'onboarding. Suivis : **Ventoline** (bouffées), **Médicaments** (voir plus bas), **Température** (degrés). Collection `ps-sante`, toujours avec `enfantId`. Rétention 7 jours, à la lecture.
 - **Règle d'or : l'app ne conseille rien et n'interprète rien.** Pas de dose proposée, pas de seuil, pas de « fièvre », « normal », « amélioration », « tu peux redonner », « il faut ». Elle note, soustrait des heures et affiche les chiffres saisis par l'utilisateur. Le PAI et l'ordonnance restent la référence. Les bornes de saisie (température 34 à 43, bouffées 1 à 20, dose 1 à 2000 mg ou 0,1 à 60 ml) écartent une faute de frappe, ce ne sont pas des seuils médicaux.
-- **Saisie** : comme Passation. « Maintenant » enregistre tout de suite pour Ventoline et Doliprane (bandeau Annuler). Une autre heure, et toute température, passent par un récapitulatif à « Confirmer ». Prises corrigeables ou supprimables dans la Journée.
+- **Saisie** : comme Passation. « Maintenant » enregistre tout de suite pour Ventoline et les médicaments (bandeau Annuler). Une autre heure, et toute température, passent par un récapitulatif à « Confirmer ». Prises corrigeables ou supprimables dans la Journée.
 - **Depuis la dernière prise** : durée depuis la dernière prise, intervalle avec la précédente, total des **dernières 24 h** (pas depuis minuit : une crise passe minuit).
 - **Protocole de crise** (`src/domaine/crise.js`, `ps-protocoles`, un par enfant) : **saisi par Odilon dans l'app, jamais dans le code ni le dépôt** (le site est public). Rien n'est prérempli. Scénarios (4 au plus), chacun des paliers (6 au plus) : « à partir de X min, N bouffées, toutes les Y min » plus une consigne en texte libre affichée telle quelle. Les tests n'utilisent que des chiffres fictifs.
 - **Suivi d'une crise** (`ps-crises`) : « Début : scénario » lance un chrono. La carte affiche le temps écoulé, le palier en cours, l'heure prévue de la prochaine prise (dernière prise plus l'intervalle saisi), le palier suivant, les prises. Le palier ne change qu'avec le temps : l'utilisateur met fin à la crise (« Fin de crise », second tap). Une crise garde une copie du protocole au départ, non modifiable pendant la crise.
-- **Réglage Doliprane** (`src/domaine/doliprane.js`, `ps-doliprane`, un par enfant) : saisi par l'utilisateur d'après l'ordonnance. Seule l'unité est obligatoire. Dose habituelle, intervalle minimum (heures) et nombre de prises sur 24 h sont facultatifs et vides au départ. La carte les affiche comme « saisis » (« Intervalle saisi (6 h) : fin à 20h00 », « Maximum saisi atteint »), jamais comme une autorisation.
+- **Réglage Doliprane** (remplacé le 2026-11-04 par les médicaments libres, voir plus bas) : saisi par l'utilisateur d'après l'ordonnance. Seule l'unité est obligatoire. Dose habituelle, intervalle minimum (heures) et nombre de prises sur 24 h sont facultatifs et vides au départ. La carte les affiche comme « saisis » (« Intervalle saisi (6 h) : fin à 20h00 », « Maximum saisi atteint »), jamais comme une autorisation.
 - **Pas d'alarme** : l'app ne sonne pas (notifications hors périmètre). Utiliser le minuteur du téléphone.
 - **À faire** : résumé à copier du module Santé, suivi « après la crise » (N fois par jour pendant N jours).
 
@@ -91,13 +91,24 @@ Décidé avec Odilon, pour reprendre après des jours sans saisie (week-end, oub
 - **On masque, on n'efface pas** (`src/domaine/remise.js`, `ps-remises`, une par enfant : `{ id: enfantId, le, masques: [id] }`). Les saisies existantes disparaissent de « Depuis le dernier... », de la Journée et du résumé ; un sommeil resté ouvert aussi. Elles restent dans le stockage (rétention 7 jours, export CSV inchangé).
 - On masque des saisies, pas une période : la nuit notée juste après (« de 20h à 7h ») reste visible.
 
+### Médicaments libres (2026-11-04)
+
+Décidé avec Odilon : pouvoir noter n'importe quel médicament (ceux du PAI, d'autres), pas seulement le Doliprane.
+
+- **Une fiche par médicament** (`src/domaine/medicaments.js`, `ps-medicaments`) : `{ id, enfantId, nom, unite, dose?, intervalleH?, maxPrises?, creeLe }`. Nom et unité obligatoires (mg, ml, gouttes, dose), le reste facultatif et vide au départ, comme l'ancien réglage Doliprane. 8 fiches au plus par enfant. **Aucun nom de médicament dans le code** : tout est saisi dans l'app.
+- Le suivi s'appelle `medicament` (« Médicaments ») dans `ITEMS`. L'ancien `doliprane` d'un enfant est lu comme `medicament`.
+- **Saisie** : un seul bouton « Médicament ». Avec une seule fiche, il ouvre directement la dose (2 taps). Avec plusieurs, on choisit d'abord le médicament (3 taps). Accepté pour garder la zone de saisie lisible.
+- **Une prise** : `{ type: 'medicament', medicamentId, nom, dose, unite, ... }`. Elle garde une copie du nom : elle reste lisible si la fiche est renommée ou supprimée (second tap pour supprimer une fiche).
+- **Une carte par médicament** dans « Depuis la dernière prise », une ligne par médicament dans le résumé (« Médicaments : aucun. » sinon).
+- **Migration sans réécriture** : à l'ouverture, l'ancien réglage `ps-doliprane` devient une fiche « Doliprane » (`doliprane-<enfantId>`), une seule fois. Les anciennes prises `doliprane` restent telles quelles et se lisent comme des prises de cette fiche (`normaliserSante`).
+
 ## Données et confidentialité
 
 Les données concernent un mineur.
 
 - **Local-first** : tout reste sur l'appareil, en localStorage. Aucun serveur, aucun traceur, aucun CDN, polices système.
 - Ne collecter que ce qui est affiché. Le prénom est optionnel, dans sa propre clé, et ne figure jamais dans un événement ni dans l'export.
-- Clés préfixées `ps-`. `ps-enfants` porte les enfants et leurs suivis, `ps-reprise` le dernier endroit ouvert, `ps-remises` les remises à zéro de Passation, `ps-evenements` la collection d'événements, `ps-device-id` l'identifiant d'appareil. `ps-source` (ancienne clé de l'interrupteur) et `ps-prenom` (repris une fois à la migration) ne sont plus utilisées.
+- Clés préfixées `ps-`. `ps-enfants` porte les enfants et leurs suivis, `ps-reprise` le dernier endroit ouvert, `ps-remises` les remises à zéro de Passation, `ps-medicaments` les fiches médicaments (`ps-doliprane` n'est plus lue après la migration), `ps-evenements` la collection d'événements, `ps-device-id` l'identifiant d'appareil. `ps-source` (ancienne clé de l'interrupteur) et `ps-prenom` (repris une fois à la migration) ne sont plus utilisées.
 - **Rétention 7 jours, appliquée à la lecture seulement** (`evenementsConserves`). Jamais d'écriture destructive depuis un effet.
 - L'export CSV n'inclut l'identifiant d'appareil que sur demande explicite (`avecDeviceId`).
 - Sur iOS, l'app doit être installée sur l'écran d'accueil : dans un simple onglet Safari, le stockage peut être effacé après 7 jours sans visite.
