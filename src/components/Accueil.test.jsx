@@ -107,6 +107,7 @@ describe('plusieurs enfants', () => {
     tap('Ouvrir Bébé')
     tap('Biberon')
     tap('120')
+    tap('Confirmer')
     tap('Accueil')
     tap('Ouvrir Noa')
     expect(screen.queryByRole('button', { name: 'Biberon' })).toBeNull()

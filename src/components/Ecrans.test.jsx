@@ -164,6 +164,7 @@ describe('Repartir de zéro', () => {
     tap('Maintenant')
     tap('Biberon')
     tap('150')
+    tap('Confirmer')
     tap('Journée')
     expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['17h00Biberon 150 ml'])
   })

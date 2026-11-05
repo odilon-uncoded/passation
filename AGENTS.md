@@ -41,9 +41,9 @@ Décidée avec Odilon : la saisie à la crèche était trop longue (interrupteur
 
 - **Plus d'interrupteur Maison | Crèche.** Un seul mode. Le champ `source` reste dans le schéma et vaut toujours `maison` pour les nouvelles saisies (les anciennes `creche` restent valides, l'export CSV est inchangé).
 - **Deux gros boutons : Biberon et Sommeil.** Selle est optionnelle : un petit lien « Noter une selle ».
-- **Biberon** : l'heure est toujours visible en haut du panneau, « Maintenant » choisi d'office. Avec « Maintenant », la quantité enregistre tout de suite (bandeau Annuler et correction d'heure). Avec « il y a 15 / 30 / 1 h » ou « Autre heure », un récapitulatif apparaît et rien n'est enregistré avant « Confirmer ». Cette règle remplace l'ancienne (champs d'heure vides, Enregistrer grisé), jugée trop lourde.
+- **Biberon** : l'heure est toujours visible en haut du panneau, « Maintenant » choisi d'office. La quantité s'ajoute à un récapitulatif, rien n'est enregistré avant « Confirmer », quelle que soit l'heure (révisé le 2026-11-05 avec Odilon : sans bouton, on ne sait pas si c'est enregistré. Biberon « maintenant » passe donc à 3 taps). Avec « Maintenant », l'heure est celle du tap sur Confirmer, et le bandeau garde Annuler et la correction d'heure.
 - **Sommeil** : « Sommeil » ouvre un panneau avec « Il dort maintenant » (un tap, bandeau), ou « De ... à ... » avec récapitulatif et durée, à confirmer. « De » seul crée un sommeil en cours depuis cette heure. Un sommeil en cours se termine avec « Réveil » en un tap, comme avant.
-- **Règle générale** : une heure saisie à la main passe toujours par un récapitulatif à confirmer. Une saisie « maintenant » reste en 2 taps.
+- **Règle générale** : une heure saisie à la main passe toujours par un récapitulatif à confirmer. Une saisie « maintenant » reste en 2 taps, sauf le biberon, toujours confirmé (2026-11-05).
 - **Journée et Résumé fusionnés.** La frise, puis « Résumé à copier » en dessous.
 - **Sommeil non clôturé** : « Copier en texte » avec un sommeil encore ouvert demande « Copier quand même ? » (la durée copiée serait fausse). Aucun seuil de durée : une nuit est un sommeil comme un autre.
 - Panneaux de saisie plafonnés à 58 % de la hauteur, la zone des choix défile, le récapitulatif reste visible. Boutons Biberon / Sommeil réduits quand un panneau est ouvert, pour tenir sur un iPhone SE.
