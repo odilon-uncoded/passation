@@ -3,8 +3,8 @@ import { Baby, Drop, Moon, Sun, X } from '@phosphor-icons/react'
 import { creerBiberon, creerSelle, creerSommeil } from '../domaine/evenements'
 import { sommeilEnCours } from '../domaine/journee'
 import { annulationAjout, annulationModif, annuler } from '../domaine/annulation'
-import { ChoixSelle } from './Choix'
 import SaisieBiberon from './SaisieBiberon'
+import SaisieSelle from './SaisieSelle'
 import SaisieSommeil from './SaisieSommeil'
 import Bandeau from './Bandeau'
 
@@ -105,7 +105,7 @@ export default function ZoneSaisie({ items, actions, deviceId, enfantId, actifs 
             />
           )}
           {ouvert === 'selle' && (
-            <ChoixSelle onChoisir={(selleType) => ajouter(creerSelle({ ...champsCommuns(), selleType }), true)} />
+            <SaisieSelle onEnregistrer={(selleType) => ajouter(creerSelle({ ...champsCommuns(), selleType }), true)} />
           )}
           {ouvert === 'sommeil' && (
             <SaisieSommeil

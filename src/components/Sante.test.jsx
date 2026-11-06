@@ -24,10 +24,13 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 describe('Santé : Ventoline', () => {
-  it('3 bouffées maintenant, en deux taps', () => {
+  it('3 bouffées maintenant : rien n’est enregistré avant Confirmer', () => {
     ouvrirSante()
     tap('Ventoline')
     tap('3 bouffées')
+    expect(stocke()).toEqual([])
+    expect(screen.getByLabelText('Récapitulatif')).toHaveTextContent('Ventoline 3 bouffées à 17h00')
+    tap('Confirmer')
     expect(stocke()).toEqual([
       expect.objectContaining({ type: 'ventoline', bouffees: 3, timestamp: at(21, 17, 0), enfantId: 'e2' }),
     ])
@@ -38,6 +41,7 @@ describe('Santé : Ventoline', () => {
     ouvrirSante()
     tap('Ventoline')
     tap('2 bouffées')
+    tap('Confirmer')
     tap('Annuler')
     expect(stocke()).toEqual([])
   })
@@ -47,6 +51,7 @@ describe('Santé : Ventoline', () => {
     tap('Ventoline')
     fireEvent.change(screen.getByLabelText('Autre nombre de bouffées'), { target: { value: '8' } })
     tap('OK')
+    tap('Confirmer')
     expect(stocke()[0]).toMatchObject({ bouffees: 8 })
   })
 
@@ -87,6 +92,7 @@ describe('Santé : Ventoline', () => {
     expect(screen.getAllByText('Rien de noté')).toHaveLength(2)
     tap('Ventoline')
     tap('2 bouffées')
+    tap('Confirmer')
     expect(screen.getByText('moins d\'une minute', { exact: false })).toBeInTheDocument()
     expect(screen.queryByText(/peux|dois|appeler|normal|fièvre|urgence/i)).toBeNull()
   })
@@ -224,6 +230,7 @@ describe('Santé : par enfant et par suivi', () => {
     ouvrirSante()
     tap('Ventoline')
     tap('3 bouffées')
+    tap('Confirmer')
     expect(localStorage.getItem('ps-evenements')).toBeNull()
     expect(localStorage.getItem(CLE_SANTE)).not.toMatch(/Noa/)
   })
