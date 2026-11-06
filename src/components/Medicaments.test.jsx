@@ -87,10 +87,13 @@ describe('saisie', () => {
     expect(screen.getByText(/Ajoute d'abord un médicament/)).toBeInTheDocument()
   })
 
-  it('un seul médicament : pas de choix, Maintenant + dose enregistre tout de suite, annulable', () => {
+  it('un seul médicament : pas de choix, Maintenant + dose + Confirmer, annulable', () => {
     ouvrir({ medicaments: [{ ...SIROP, dose: 100 }] })
     tap('Médicament')
     tap('Dose habituelle 100 mg')
+    expect(lire(CLE_SANTE)).toEqual([])
+    expect(screen.getByLabelText('Récapitulatif')).toHaveTextContent('Sirop A 100 mg à 17h00')
+    tap('Confirmer')
     expect(lire(CLE_SANTE)).toEqual([
       expect.objectContaining({ type: 'medicament', medicamentId: 'm1', nom: 'Sirop A', dose: 100, unite: 'mg', enfantId: 'e2', timestamp: at(21, 17, 0) }),
     ])
@@ -108,6 +111,7 @@ describe('saisie', () => {
     ])
     tap('Gouttes B')
     tap('Dose habituelle 3 gouttes')
+    tap('Confirmer')
     expect(lire(CLE_SANTE)[0]).toMatchObject({ medicamentId: 'm2', nom: 'Gouttes B', dose: 3, unite: 'gouttes' })
   })
 
@@ -116,6 +120,7 @@ describe('saisie', () => {
     tap('Médicament')
     fireEvent.change(screen.getByLabelText('Autre dose en ml'), { target: { value: '7,5' } })
     tap('OK')
+    tap('Confirmer')
     expect(lire(CLE_SANTE)[0]).toMatchObject({ dose: 7.5, unite: 'ml' })
   })
 

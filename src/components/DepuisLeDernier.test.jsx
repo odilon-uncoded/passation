@@ -25,6 +25,7 @@ describe('Depuis le dernier...', () => {
     renderPassation()
     fireEvent.click(screen.getByRole('button', { name: 'Biberon' }))
     fireEvent.click(screen.getByRole('button', { name: '150' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmer' }))
     expect(ligne('Biberon')).toHaveTextContent("il y a moins d'une minute")
   })
 

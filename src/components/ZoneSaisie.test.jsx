@@ -15,10 +15,14 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 describe('saisie', () => {
-  it('Biberon puis 120 : enregistré maintenant, en deux taps', () => {
+  it('Biberon, 120, Confirmer : rien n’est enregistré avant Confirmer', () => {
     renderPassation()
     tap('Biberon')
+    expect(screen.getByRole('button', { name: 'Confirmer' })).toBeDisabled()
     tap('120')
+    expect(stocke()).toEqual([])
+    expect(screen.getByLabelText('Récapitulatif')).toHaveTextContent('Biberon 120 ml à 17h00')
+    tap('Confirmer')
     expect(stocke()).toEqual([
       expect.objectContaining({ type: 'biberon', quantite: 120, timestamp: at(21, 17, 0), source: 'maison' }),
     ])
@@ -29,6 +33,7 @@ describe('saisie', () => {
     renderPassation()
     tap('Biberon')
     tap('Quantité inconnue')
+    tap('Confirmer')
     expect(stocke()[0]).toMatchObject({ quantite: null })
   })
 
@@ -37,6 +42,8 @@ describe('saisie', () => {
     tap('Biberon')
     fireEvent.change(screen.getByLabelText('Autre quantité en ml'), { target: { value: '135' } })
     tap('OK')
+    expect(stocke()).toEqual([])
+    tap('Confirmer')
     expect(stocke()[0]).toMatchObject({ quantite: 135 })
   })
 
@@ -44,6 +51,9 @@ describe('saisie', () => {
     renderPassation()
     tap('Noter une selle')
     tap('Molle')
+    expect(stocke()).toEqual([])
+    expect(screen.getByLabelText('Récapitulatif')).toHaveTextContent('Selle molle à 17h00')
+    tap('Confirmer')
     expect(stocke()[0]).toMatchObject({ type: 'selle', selleType: 'molle' })
   })
 
@@ -51,6 +61,7 @@ describe('saisie', () => {
     renderPassation()
     tap('Biberon')
     tap('90')
+    tap('Confirmer')
     tap('Annuler')
     expect(stocke()).toEqual([])
     expect(screen.queryByRole('status')).toBeNull()
@@ -69,6 +80,7 @@ describe('saisie', () => {
     renderPassation()
     tap('Noter une selle')
     tap('Liquide')
+    tap('Confirmer')
     avancer(DUREE_BANDEAU - 100)
     expect(screen.getByRole('status')).toBeInTheDocument()
     avancer(200)
@@ -80,6 +92,7 @@ describe('saisie', () => {
     renderPassation()
     tap('Noter une selle')
     tap('Liquide')
+    tap('Confirmer')
     avancer(4000)
     fireEvent.pointerDown(screen.getByRole('status'))
     avancer(4000)
@@ -90,6 +103,7 @@ describe('saisie', () => {
     renderPassation()
     tap('Biberon')
     tap('150')
+    tap('Confirmer')
     tap('30 min')
     expect(stocke()[0].timestamp).toBe(at(21, 16, 30))
     expect(screen.getByRole('status')).toHaveTextContent('à 16h30')
@@ -99,6 +113,7 @@ describe('saisie', () => {
     renderPassation()
     tap('Biberon')
     tap('150')
+    tap('Confirmer')
     tap('Autre heure')
     avancer(DUREE_BANDEAU * 2)
     fireEvent.change(screen.getByLabelText('Heure'), { target: { value: '15:20' } })
@@ -173,14 +188,16 @@ describe('biberon à une autre heure', () => {
     expect(stocke()[0]).toMatchObject({ quantite: 120, timestamp: at(21, 13, 30) })
   })
 
-  it('revenir à Maintenant remet l’enregistrement immédiat', () => {
+  it('revenir à Maintenant garde la quantité, à confirmer', () => {
     renderPassation()
     tap('Biberon')
     tap('1 h')
     tap('90')
     fireEvent.click(within(screen.getByRole('region', { name: 'Biberon' })).getByRole('button', { name: 'Maintenant' }))
-    expect(screen.queryByLabelText('Récapitulatif')).toBeNull()
+    expect(screen.getByLabelText('Récapitulatif')).toHaveTextContent('Biberon 90 ml à 17h00')
     tap('120')
+    expect(stocke()).toEqual([])
+    tap('Confirmer')
     expect(stocke()).toHaveLength(1)
     expect(stocke()[0]).toMatchObject({ quantite: 120, timestamp: at(21, 17, 0) })
   })
