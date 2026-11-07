@@ -18,7 +18,7 @@ describe('Depuis le dernier...', () => {
     renderPassation()
     expect(ligne('Biberon')).toHaveTextContent('il y a 2 h 10')
     expect(ligne('Biberon')).toHaveTextContent('à 14h50, 120 ml')
-    expect(ligne('Selle')).toHaveTextContent('Rien de noté')
+    expect(screen.queryByRole('listitem', { name: 'Selle' })).toBeNull()
   })
 
   it('une saisie apparaît tout de suite', () => {
@@ -40,13 +40,20 @@ describe('Depuis le dernier...', () => {
     expect(within(ligne('Sommeil')).getByText(/réveil il y a/)).toBeInTheDocument()
   })
 
-  it('se met à jour au retour au premier plan', () => {
+  it('pas de carte Selle, même avec une selle notée', () => {
     localStorage.setItem(CLE_EVENEMENTS, JSON.stringify([ev({ type: 'selle', timestamp: at(21, 16, 0), selleType: 'liquide' })]))
     renderPassation()
-    expect(ligne('Selle')).toHaveTextContent('il y a 1 h')
+    expect(screen.queryByRole('listitem', { name: 'Selle' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Noter une selle' })).toBeInTheDocument()
+  })
+
+  it('se met à jour au retour au premier plan', () => {
+    localStorage.setItem(CLE_EVENEMENTS, JSON.stringify([ev({ type: 'biberon', timestamp: at(21, 16, 0), quantite: 90 })]))
+    renderPassation()
+    expect(ligne('Biberon')).toHaveTextContent('il y a 1 h')
     // Une minuterie suspendue par iOS : l'heure avance sans tic.
     vi.setSystemTime(at(21, 17, 30))
     act(() => document.dispatchEvent(new Event('visibilitychange')))
-    expect(ligne('Selle')).toHaveTextContent('il y a 1 h 30')
+    expect(ligne('Biberon')).toHaveTextContent('il y a 1 h 30')
   })
 })
