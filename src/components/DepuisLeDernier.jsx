@@ -1,19 +1,19 @@
-import { Drop, Baby, Moon } from '@phosphor-icons/react'
+import { Drop, Moon } from '@phosphor-icons/react'
 import { lignesDepuisLeDernier } from '../domaine/libelles'
 import { useMaintenant } from '../hooks/useMaintenant'
 
-const ICONES = { biberon: Drop, selle: Baby, sommeil: Moon }
+const ICONES = { biberon: Drop, sommeil: Moon }
 const PASTILLES = {
   biberon: 'bg-canardclair text-canard',
-  selle: 'bg-selleclair text-selle',
   sommeil: 'bg-sommeilclair text-sommeil',
 }
 
 // Le haut de l'écran Maintenant : ce qu'on demande en premier à la crèche,
-// lisible d'un coup d'œil, en plein soleil.
+// lisible d'un coup d'œil, en plein soleil. Pas de carte Selle (2026-11-07) :
+// elle sert peu ici. Les selles restent saisissables et dans la Journée.
 export default function DepuisLeDernier({ items, actifs = ['biberon', 'sommeil', 'selle'] }) {
   const maintenant = useMaintenant()
-  const lignes = lignesDepuisLeDernier(items, maintenant).filter((l) => actifs.includes(l.type))
+  const lignes = lignesDepuisLeDernier(items, maintenant).filter((l) => l.type !== 'selle' && actifs.includes(l.type))
 
   return (
     <section aria-labelledby="depuis-titre" className="flex flex-col gap-4">
