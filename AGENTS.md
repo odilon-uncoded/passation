@@ -165,5 +165,5 @@ Points ouverts au 2026-11-03. Les retirer une fois tranchés, et reporter la dé
 
 - **Hors ligne** : résolu, l'app s'ouvre hors ligne une fois lancée une première fois avec du réseau (confirmé par Odilon le 2026-11-03).
 - **CSP de `public/_headers`** : ajoutée sans avoir été annoncée. À garder ou à retirer, selon Odilon.
-- **Rien n'a été testé sur un vrai iPhone** : roue des heures, copie du résumé, usage d'une main, lisibilité au soleil, icône sur l'écran d'accueil.
+- **iPhone** : résolu, testé sur un vrai iPhone (roue des heures, copie du résumé, usage d'une main, lisibilité au soleil, icône sur l'écran d'accueil), tout fonctionne. App en usage quotidien (confirmé par Odilon le 2026-11-07).
 - **Hypothèses faibles signalées, non tranchées** : la frise ne montre qu'aujourd'hui. La source n'apparaît pas dans la frise. Toucher l'onglet Journée ne ferme pas l'édition. L'icône Baby pour Selle. Les libellés « dort depuis » et « réveil il y a ». « moins d'une minute » passe sur deux lignes.
