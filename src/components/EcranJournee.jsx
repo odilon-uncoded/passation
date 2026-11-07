@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Drop, Baby, Moon, X } from '@phosphor-icons/react'
+import { Drop, Baby, Moon, Smiley, Tooth, X } from '@phosphor-icons/react'
 import { evenementsDuJour, intervalleMoyenBiberons } from '../domaine/journee'
 import { ligneFrise } from '../domaine/libelles'
 import { formatDuree } from '../domaine/temps'
@@ -8,13 +8,15 @@ import EditeurEvenement from './EditeurEvenement'
 import BlocResume from './BlocResume'
 import RepartirDeZero from './RepartirDeZero'
 
-const ICONES = { biberon: Drop, selle: Baby, sommeil: Moon }
+const ICONES = { biberon: Drop, selle: Baby, sommeil: Moon, humeur: Smiley, dents: Tooth }
 const PASTILLES = {
   biberon: 'bg-canardclair text-canard',
   selle: 'bg-selleclair text-selle',
   sommeil: 'bg-sommeilclair text-sommeil',
+  humeur: 'bg-humeurclair text-humeur',
+  dents: 'bg-dentsclair text-dents',
 }
-const TITRES = { biberon: 'Biberon', selle: 'Selle', sommeil: 'Sommeil' }
+const TITRES = { biberon: 'Biberon', selle: 'Selle', sommeil: 'Sommeil', humeur: 'Humeur', dents: 'Poussée dentaire' }
 
 // La journée depuis minuit, dans l'ordre. Toucher une ligne l'ouvre pour la
 // corriger ou la supprimer. En bas, le résumé à copier pour l'autre parent.

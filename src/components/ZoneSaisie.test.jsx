@@ -233,3 +233,47 @@ describe('sommeil raconté après coup', () => {
     expect(screen.getByRole('button', { name: 'Confirmer' })).toBeDisabled()
   })
 })
+
+describe('humeur et dents', () => {
+  const avecSuivis = (items) => {
+    localStorage.setItem('ps-enfants', JSON.stringify([{ id: 'enfant-1', prenom: '', items, creeLe: 0 }]))
+  }
+
+  it('sans humeur ni dents activées, rien ne change : « Noter une selle »', () => {
+    renderPassation()
+    expect(screen.getByRole('button', { name: 'Noter une selle' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Humeur' })).toBeNull()
+  })
+
+  it('Humeur, un mot, Confirmer', () => {
+    avecSuivis(['biberon', 'sommeil', 'selle', 'humeur', 'dents'])
+    renderPassation()
+    tap('Humeur')
+    expect(screen.getByRole('button', { name: 'Confirmer' })).toBeDisabled()
+    tap('Ronchon')
+    expect(stocke()).toEqual([])
+    expect(screen.getByLabelText('Récapitulatif')).toHaveTextContent('Ronchon à 17h00')
+    tap('Confirmer')
+    expect(stocke()).toEqual([expect.objectContaining({ type: 'humeur', humeur: 'ronchon', timestamp: at(21, 17, 0) })])
+    expect(screen.getByRole('status')).toHaveTextContent('Ronchon à 17h00')
+  })
+
+  it('Dents, Confirmer', () => {
+    avecSuivis(['biberon', 'sommeil', 'selle', 'humeur', 'dents'])
+    renderPassation()
+    tap('Dents')
+    expect(stocke()).toEqual([])
+    tap('Confirmer')
+    expect(stocke()).toEqual([expect.objectContaining({ type: 'dents', timestamp: at(21, 17, 0) })])
+    expect(screen.getByRole('status')).toHaveTextContent('Poussée dentaire à 17h00')
+  })
+
+  it('seules, humeur et dents sont de gros boutons', () => {
+    avecSuivis(['humeur', 'dents'])
+    renderPassation()
+    tap('Humeur')
+    tap('Calme')
+    tap('Confirmer')
+    expect(stocke()[0]).toMatchObject({ type: 'humeur', humeur: 'calme' })
+  })
+})

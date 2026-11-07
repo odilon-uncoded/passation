@@ -9,6 +9,7 @@ export function valeursInitiales(e) {
     fin: e.fin != null ? heureInput(e.fin) : '',
     quantite: e.quantite ?? null,
     selleType: e.selleType ?? null,
+    humeur: e.humeur ?? null,
   }
 }
 
@@ -26,7 +27,8 @@ export function patchEdition(e, v, maintenant = Date.now()) {
   } else {
     patch = { timestamp: timestampDepuisHeure(v.heure, maintenant) }
     if (e.type === 'biberon') patch.quantite = v.quantite
-    else patch.selleType = v.selleType
+    else if (e.type === 'selle') patch.selleType = v.selleType
+    else if (e.type === 'humeur') patch.humeur = v.humeur
   }
   return estValide({ ...e, ...patch }) ? patch : null
 }
