@@ -81,7 +81,8 @@ Décidés avec Odilon, pour un enfant asthmatique : savoir pendant une crise ce 
 - **Suivi d'une crise** (`ps-crises`) : « Début : scénario » lance un chrono. La carte affiche le temps écoulé, le palier en cours, l'heure prévue de la prochaine prise (dernière prise plus l'intervalle saisi), le palier suivant, les prises. Le palier ne change qu'avec le temps : l'utilisateur met fin à la crise (« Fin de crise », second tap). Une crise garde une copie du protocole au départ, non modifiable pendant la crise.
 - **Réglage Doliprane** (remplacé le 2026-11-04 par les médicaments libres, voir plus bas) : saisi par l'utilisateur d'après l'ordonnance. Seule l'unité est obligatoire. Dose habituelle, intervalle minimum (heures) et nombre de prises sur 24 h sont facultatifs et vides au départ. La carte les affiche comme « saisis » (« Intervalle saisi (6 h) : fin à 20h00 », « Maximum saisi atteint »), jamais comme une autorisation.
 - **Pas d'alarme** : l'app ne sonne pas (notifications hors périmètre). Utiliser le minuteur du téléphone.
-- **À faire** : résumé à copier du module Santé, suivi « après la crise » (N fois par jour pendant N jours).
+- **Résumé à copier** du module Santé : fait (dernières 24 h, `BlocResumeSante`).
+- **À faire** : suivi « après la crise » (N fois par jour pendant N jours).
 
 ### Repartir de zéro (2026-11-04)
 
@@ -155,7 +156,7 @@ Les tests doivent passer quel que soit le fuseau de la machine : les dates de te
 - PWA par `vite-plugin-pwa` (mise à jour automatique). Le service worker ne met en cache que les fichiers de l'app, jamais les données.
 - Icône : le « biberon base de données », `public/icon.svg`, bleu canard `#13799B` sur crème `#F7F6F1`, dessin tenu dans le cercle central de 80 %. Les PNG (180, 192, 512) en sont tirés par rendu Chromium.
 - En ligne sur **https://passation.pages.dev** depuis le 2026-10-21. Projet Cloudflare Pages classique `passation`, créé avec `--force` pour éviter la bascule automatique de wrangler vers Workers (ne plus passer `--force`). Déploiement par `npm run deploy` (wrangler en `npx`, rien d'installé). `public/_headers` pose une CSP qui interdit toute connexion hors du site.
-- Code sur GitHub, dépôt privé `odiloncorby-creator/passation` (remote `origin`, SSH). Le dépôt ne contient que le code, jamais de données.
+- Code sur GitHub, dépôt `odilon-uncoded/passation` (remote `origin`, HTTPS, https://github.com/odilon-uncoded/passation). Le dépôt ne contient que le code, jamais de données.
 - **L'adresse ne doit jamais changer** : le stockage local est lié à elle. Changer d'adresse, c'est repartir d'une app vide.
 
 ## À suivre
