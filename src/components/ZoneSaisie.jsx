@@ -1,15 +1,23 @@
 import { useCallback, useState } from 'react'
-import { Baby, Drop, Moon, Sun, X } from '@phosphor-icons/react'
-import { creerBiberon, creerSelle, creerSommeil } from '../domaine/evenements'
+import { Baby, Drop, Moon, Smiley, Sun, X } from '@phosphor-icons/react'
+import { creerBiberon, creerHumeur, creerSelle, creerSommeil } from '../domaine/evenements'
 import { sommeilEnCours } from '../domaine/journee'
 import { annulationAjout, annulationModif, annuler } from '../domaine/annulation'
 import SaisieBiberon from './SaisieBiberon'
 import SaisieSelle from './SaisieSelle'
 import SaisieSommeil from './SaisieSommeil'
+import SaisieHumeur from './SaisieHumeur'
 import Bandeau from './Bandeau'
 
-const TITRES = { biberon: 'Biberon', selle: 'Selle', sommeil: 'Sommeil' }
-const POINTS = { biberon: 'bg-canard', selle: 'bg-selle', sommeil: 'bg-sommeil' }
+const TITRES = { biberon: 'Biberon', selle: 'Selle', sommeil: 'Sommeil', humeur: 'Humeur' }
+const POINTS = { biberon: 'bg-canard', selle: 'bg-selle', sommeil: 'bg-sommeil', humeur: 'bg-humeur' }
+
+// Les saisies secondaires : de petits liens sous les gros boutons. Seules,
+// elles deviennent de gros boutons.
+const SECONDAIRES = [
+  { id: 'selle', libelle: 'Selle', Icone: Baby },
+  { id: 'humeur', libelle: 'Humeur', Icone: Smiley },
+]
 
 // Tout ce qui se touche du pouce, en bas de l'écran : le bandeau de la
 // dernière saisie, le panneau du type choisi et les deux gros boutons
@@ -61,7 +69,8 @@ export default function ZoneSaisie({ items, actions, deviceId, enfantId, actifs 
   const libelleSommeil = enCours ? 'Réveil' : 'Sommeil'
   const aBiberon = actifs.includes('biberon')
   const aSommeil = actifs.includes('sommeil')
-  const aSelle = actifs.includes('selle')
+  const secondaires = SECONDAIRES.filter((t) => actifs.includes(t.id))
+  const aGros = aBiberon || aSommeil
 
   return (
     <div className="flex flex-col gap-3 px-4 pt-3 pb-3 bg-fond rounded-t-3xl border-t-2 border-x-2 border-filet shadow-[0_-10px_30px_rgba(20,35,46,0.08)]">
@@ -107,6 +116,9 @@ export default function ZoneSaisie({ items, actions, deviceId, enfantId, actifs 
           {ouvert === 'selle' && (
             <SaisieSelle onEnregistrer={(selleType) => ajouter(creerSelle({ ...champsCommuns(), selleType }), true)} />
           )}
+          {ouvert === 'humeur' && (
+            <SaisieHumeur onEnregistrer={(humeur) => ajouter(creerHumeur({ ...champsCommuns(), humeur }), true)} />
+          )}
           {ouvert === 'sommeil' && (
             <SaisieSommeil
               onMaintenant={() => ajouter(creerSommeil(champsCommuns()), true)}
@@ -141,7 +153,7 @@ export default function ZoneSaisie({ items, actions, deviceId, enfantId, actifs 
         </div>
       )}
 
-      {aSelle && (aBiberon || aSommeil) && (
+      {aGros && secondaires.length === 1 && secondaires[0].id === 'selle' && (
         <button
           type="button"
           onClick={() => toucher('selle')}
@@ -152,15 +164,39 @@ export default function ZoneSaisie({ items, actions, deviceId, enfantId, actifs 
         </button>
       )}
 
-      {aSelle && !aBiberon && !aSommeil && (
-        <BoutonType
-          teinte="selle"
-          libelle="Selle"
-          Icone={Baby}
-          actif={ouvert === 'selle'}
-          compact={!!ouvert}
-          onClick={() => toucher('selle')}
-        />
+      {aGros && (secondaires.length > 1 || (secondaires.length === 1 && secondaires[0].id !== 'selle')) && (
+        <div role="group" aria-label="Noter aussi" className="flex items-center justify-center gap-1 whitespace-nowrap">
+          <span className="text-doux font-medium">Noter</span>
+          {secondaires.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => toucher(t.id)}
+              aria-pressed={ouvert === t.id}
+              className={`min-h-cible px-2 rounded-full font-semibold underline underline-offset-4 ${
+                ouvert === t.id ? 'text-encre' : 'text-doux'
+              }`}
+            >
+              {t.libelle}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {!aGros && secondaires.length > 0 && (
+        <div className={`grid gap-2 ${secondaires.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+          {secondaires.map((t) => (
+            <BoutonType
+              key={t.id}
+              teinte={t.id}
+              libelle={t.libelle}
+              Icone={t.Icone}
+              actif={ouvert === t.id}
+              compact={!!ouvert}
+              onClick={() => toucher(t.id)}
+            />
+          ))}
+        </div>
       )}
     </div>
   )
@@ -178,6 +214,10 @@ const TEINTES = {
   selle: {
     plein: 'bg-selle text-white border-selle',
     ouvert: 'bg-selleclair text-selle border-selle',
+  },
+  humeur: {
+    plein: 'bg-humeur text-white border-humeur',
+    ouvert: 'bg-humeurclair text-humeur border-humeur',
   },
 }
 

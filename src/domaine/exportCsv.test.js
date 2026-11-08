@@ -9,17 +9,24 @@ describe('exportCsv', () => {
   it("trié par heure, sans identifiant d'appareil par défaut", () => {
     expect(exportCsv(items)).toBe(
       [
-        'id,type,debut,fin,quantite,selleType,source',
-        'a,biberon,2026-10-21T08:10:00.000Z,,120,,maison',
-        'b,sommeil,2026-10-21T13:00:00.000Z,2026-10-21T14:30:00.000Z,,,creche',
+        'id,type,debut,fin,quantite,selleType,source,humeur',
+        'a,biberon,2026-10-21T08:10:00.000Z,,120,,maison,',
+        'b,sommeil,2026-10-21T13:00:00.000Z,2026-10-21T14:30:00.000Z,,,creche,',
       ].join('\n')
     )
   })
 
   it("ajoute l'appareil sur demande", () => {
     expect(exportCsv(items, { avecDeviceId: true }).split('\n')[0]).toBe(
-      'id,type,debut,fin,quantite,selleType,source,deviceId'
+      'id,type,debut,fin,quantite,selleType,source,humeur,deviceId'
     )
+  })
+
+  it('une humeur', () => {
+    const csv = exportCsv([
+      { id: 'h', type: 'humeur', timestamp: Date.UTC(2026, 9, 21, 9, 0), humeur: 'ronchon', source: 'maison' },
+    ]).split('\n')
+    expect(csv[1]).toBe('h,humeur,2026-10-21T09:00:00.000Z,,,,maison,ronchon')
   })
 
   it('échappe les virgules et guillemets', () => {

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { QUANTITES_RAPIDES, QUANTITE_MAX, SELLE_TYPES } from '../domaine/evenements'
+import { HUMEURS, QUANTITES_RAPIDES, QUANTITE_MAX, SELLE_TYPES } from '../domaine/evenements'
 
 const bouton = (actif) =>
   `min-h-cible rounded-lg text-lg font-semibold border-2 ${
@@ -66,6 +66,18 @@ export function ChoixSelle({ valeur, onChoisir }) {
       {SELLE_TYPES.map((s) => (
         <button key={s.id} type="button" onClick={() => onChoisir(s.id)} className={bouton(valeur === s.id)}>
           {s.libelle}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function ChoixHumeur({ valeur, onChoisir }) {
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      {HUMEURS.map((h) => (
+        <button key={h.id} type="button" onClick={() => onChoisir(h.id)} className={bouton(valeur === h.id)}>
+          {h.libelle}
         </button>
       ))}
     </div>

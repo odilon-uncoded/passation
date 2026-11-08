@@ -17,6 +17,8 @@ export default {
         sommeilclair: '#ECE9F7',
         selle: '#8A5200', // 6,4:1 avec du blanc
         selleclair: '#F8EDD9',
+        humeur: '#A3345C', // 6,6:1 avec du blanc
+        humeurclair: '#FBE8EF',
         ventoline: '#1F7A4D', // 5,3:1 avec du blanc
         ventolineclair: '#E2F3EA',
         temp: '#B3402A', // 5,7:1 avec du blanc

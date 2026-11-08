@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { valeursInitiales, patchEdition } from '../domaine/edition'
-import { ChoixBiberon, ChoixSelle } from './Choix'
+import { ChoixBiberon, ChoixHumeur, ChoixSelle } from './Choix'
 import ChampHeure from './ChampHeure'
 
 // Corriger une saisie de la frise. Supprimer demande un second tap : il n'y a
@@ -16,6 +16,7 @@ export default function EditeurEvenement({ evenement, onEnregistrer, onSupprimer
     <div className="flex flex-col gap-4">
       {evenement.type === 'biberon' && <ChoixBiberon valeur={v.quantite} onChoisir={changer('quantite')} />}
       {evenement.type === 'selle' && <ChoixSelle valeur={v.selleType} onChoisir={changer('selleType')} />}
+      {evenement.type === 'humeur' && <ChoixHumeur valeur={v.humeur} onChoisir={changer('humeur')} />}
       {evenement.type === 'sommeil' ? (
         <>
           <ChampHeure libelle="De" valeur={v.heure} onChange={changer('heure')} />

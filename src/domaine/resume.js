@@ -1,4 +1,4 @@
-import { SELLE_TYPES } from './evenements'
+import { HUMEURS, SELLE_TYPES } from './evenements'
 import { evenementsDuJour } from './journee'
 import { heureCourte, formatDuree, estAvantAujourdhui, jourRelatif } from './temps'
 import { dernieres24h, formatDegres, formatDose, libelleBouffees } from './sante'
@@ -23,6 +23,11 @@ function selle(e) {
   return `${heureCourte(e.timestamp)} (${libelle})`
 }
 
+function humeur(e) {
+  const libelle = HUMEURS.find((h) => h.id === e.humeur)?.libelle.toLowerCase()
+  return `${heureCourte(e.timestamp)} (${libelle})`
+}
+
 function sommeil(e, maintenant) {
   const debut = (estAvantAujourdhui(e.timestamp, maintenant) ? 'hier ' : '') + heureCourte(e.timestamp)
   if (e.fin == null) return `${debut}, en cours (${formatDuree(maintenant - e.timestamp)})`
@@ -33,8 +38,11 @@ function ligne(titre, liste, format, vide = 'aucun') {
   return `${titre} : ${liste.length ? liste.map(format).join(', ') : vide}.`
 }
 
+const ORDRE_PASSATION = ['biberon', 'selle', 'sommeil', 'humeur']
+
 // Le texte du bouton "Copier en texte", une ligne par type, prêt à coller
-// dans un message.
+// dans un message. L'humeur n'a pas de ligne quand rien n'est noté :
+// « Humeur : aucune » se lirait comme un jugement, et le texte reste court.
 export function texteResume(items, maintenant = Date.now(), prenom = '', actifs = ['biberon', 'selle', 'sommeil']) {
   const jour = evenementsDuJour(items, maintenant)
   const deType = (t) => jour.filter((e) => e.type === t)
@@ -42,8 +50,10 @@ export function texteResume(items, maintenant = Date.now(), prenom = '', actifs 
     biberon: () => ligne('Biberons', deType('biberon'), biberon),
     selle: () => ligne('Selles', deType('selle'), selle, 'aucune'),
     sommeil: () => ligne('Sommeil', deType('sommeil'), (e) => sommeil(e, maintenant)),
+    humeur: () => deType('humeur').length && ligne('Humeur', deType('humeur'), humeur),
   }
-  return [enTete(prenom, maintenant), ...['biberon', 'selle', 'sommeil'].filter((t) => actifs.includes(t)).map((t) => lignes[t]())].join('\n')
+  const corps = ORDRE_PASSATION.filter((t) => actifs.includes(t)).map((t) => lignes[t]()).filter(Boolean)
+  return [enTete(prenom, maintenant), ...corps].join('\n')
 }
 
 // ---- Résumé du module Santé : les dernières 24 h, prêt à coller dans un

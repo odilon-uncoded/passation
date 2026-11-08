@@ -3,7 +3,7 @@
 // Le prénom n'est jamais dans un événement, donc jamais dans l'export.
 // L'identifiant d'appareil n'y entre que sur demande explicite.
 
-const COLONNES = ['id', 'type', 'debut', 'fin', 'quantite', 'selleType', 'source']
+const COLONNES = ['id', 'type', 'debut', 'fin', 'quantite', 'selleType', 'source', 'humeur']
 
 function cellule(v) {
   if (v === null || v === undefined) return ''
@@ -20,6 +20,7 @@ function ligne(e, avecDeviceId) {
     e.quantite,
     e.selleType,
     e.source,
+    e.humeur,
   ]
   if (avecDeviceId) valeurs.push(e.deviceId)
   return valeurs.map(cellule).join(',')

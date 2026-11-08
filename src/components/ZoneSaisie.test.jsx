@@ -233,3 +233,37 @@ describe('sommeil raconté après coup', () => {
     expect(screen.getByRole('button', { name: 'Confirmer' })).toBeDisabled()
   })
 })
+
+describe('humeur', () => {
+  const avecSuivis = (items) => {
+    localStorage.setItem('ps-enfants', JSON.stringify([{ id: 'enfant-1', prenom: '', items, creeLe: 0 }]))
+  }
+
+  it('sans humeur activée, rien ne change : « Noter une selle »', () => {
+    renderPassation()
+    expect(screen.getByRole('button', { name: 'Noter une selle' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Humeur' })).toBeNull()
+  })
+
+  it('Humeur, un mot, Confirmer', () => {
+    avecSuivis(['biberon', 'sommeil', 'selle', 'humeur'])
+    renderPassation()
+    tap('Humeur')
+    expect(screen.getByRole('button', { name: 'Confirmer' })).toBeDisabled()
+    tap('Ronchon')
+    expect(stocke()).toEqual([])
+    expect(screen.getByLabelText('Récapitulatif')).toHaveTextContent('Ronchon à 17h00')
+    tap('Confirmer')
+    expect(stocke()).toEqual([expect.objectContaining({ type: 'humeur', humeur: 'ronchon', timestamp: at(21, 17, 0) })])
+    expect(screen.getByRole('status')).toHaveTextContent('Ronchon à 17h00')
+  })
+
+  it('seule, l’humeur est un gros bouton', () => {
+    avecSuivis(['humeur'])
+    renderPassation()
+    tap('Humeur')
+    tap('Calme')
+    tap('Confirmer')
+    expect(stocke()[0]).toMatchObject({ type: 'humeur', humeur: 'calme' })
+  })
+})
