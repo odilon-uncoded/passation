@@ -13,7 +13,6 @@ export function libelleSaisie(e, champ = 'timestamp') {
   if (e.type === 'biberon') return e.quantite ? `Biberon ${e.quantite} ml à ${h}` : `Biberon à ${h}`
   if (e.type === 'selle') return `Selle ${libelleSelle(e)} à ${h}`
   if (e.type === 'humeur') return `${libelleHumeur(e)} à ${h}`
-  if (e.type === 'dents') return `Poussée dentaire à ${h}`
   if (champ === 'fin') return `Réveil à ${heureCourte(e.fin)}`
   if (e.fin != null) return `Sommeil de ${h} à ${heureCourte(e.fin)}`
   return `Sommeil depuis ${h}`
@@ -70,7 +69,6 @@ export function ligneFrise(e, maintenant = Date.now()) {
   if (e.type === 'biberon') texte = e.quantite ? `Biberon ${e.quantite} ml` : 'Biberon'
   else if (e.type === 'selle') texte = `Selle ${libelleSelle(e)}`
   else if (e.type === 'humeur') texte = libelleHumeur(e)
-  else if (e.type === 'dents') texte = 'Poussée dentaire'
   else if (e.fin != null) texte = `Sommeil jusqu'à ${heureCourte(e.fin)} (${formatDuree(e.fin - e.timestamp)})`
   else texte = `Sommeil en cours (${formatDuree(maintenant - e.timestamp)})`
   return { heure, texte }

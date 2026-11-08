@@ -103,17 +103,16 @@ Décidé avec Odilon : pouvoir noter n'importe quel médicament (ceux du PAI, d'
 - **Une carte par médicament** dans « Depuis la dernière prise », une ligne par médicament dans le résumé (« Médicaments : aucun. » sinon).
 - **Migration sans réécriture** : à l'ouverture, l'ancien réglage `ps-doliprane` devient une fiche « Doliprane » (`doliprane-<enfantId>`), une seule fois. Les anciennes prises `doliprane` restent telles quelles et se lisent comme des prises de cette fiche (`normaliserSante`).
 
-### Humeur et poussée dentaire (2026-11-07, à valider)
+### Humeur (2026-11-07, à valider)
 
 Retour d'une maman : les passations à la crèche portent autant sur l'humeur que sur les quantités. Tranche lancée à la demande d'Odilon, choix ci-dessous à valider.
 
-- **Deux suivis du module Passation**, `humeur` et `dents`, à activer dans la fiche de l'enfant (roue crantée). Désactivés pour les enfants existants et à la migration (`ITEMS_PASSATION` reste biberon, sommeil, selle).
-- **Humeur** : quatre mots fixes, choisis par le parent, jamais interprétés ni rangés : Bonne humeur, Calme, Espiègle, Ronchon (`bonne`, `calme`, `espiegle`, `ronchon`). Tous épicènes, puisque l'app ne connaît pas l'enfant (« Espiègle » plutôt que « Taquin·e »). Un mot par saisie, plusieurs saisies par jour.
-- **Dents** : « Poussée dentaire », un événement sans autre champ que l'heure.
-- **Saisie** : comme Selle, un petit lien sous les gros boutons (« Noter Selle Humeur Dents »), puis récapitulatif et « Confirmer ». Sans Biberon ni Sommeil, ce sont de gros boutons. Pas de carte dans « Depuis le dernier... ».
-- **Journée** : dans la frise, corrigeables. **Résumé** : « Humeur : 8h30 (ronchon), 14h00 (calme). », « Poussée dentaire : 9h00. ». Pas de ligne quand rien n'est noté (« Humeur : aucune » se lirait comme un jugement).
-- Couleurs : `humeur` #A3345C (6,6:1), `dents` #5E6B1F (5,8:1). Icônes `Smiley` et `Tooth`.
-- Export CSV : colonne `humeur` ajoutée après `source`.
+- **Un suivi du module Passation**, `humeur`, à activer dans la fiche de l'enfant (roue crantée). Désactivé pour les enfants existants et à la migration (`ITEMS_PASSATION` reste biberon, sommeil, selle).
+- **Quatre mots fixes**, choisis par le parent, jamais interprétés ni rangés : Bonne humeur, Calme, Espiègle, Ronchon (`bonne`, `calme`, `espiegle`, `ronchon`). Tous épicènes, puisque l'app ne connaît pas l'enfant (« Espiègle » plutôt que « Taquin·e »). Un mot par saisie, plusieurs saisies par jour.
+- **Saisie** : comme Selle, un petit lien sous les gros boutons (« Noter Selle Humeur »), puis récapitulatif et « Confirmer ». Sans Biberon ni Sommeil, c'est un gros bouton. Pas de carte dans « Depuis le dernier... ».
+- **Journée** : dans la frise, corrigeable. **Résumé** : « Humeur : 8h30 (ronchon), 14h00 (calme). ». Pas de ligne quand rien n'est noté (« Humeur : aucune » se lirait comme un jugement).
+- Couleur `humeur` #A3345C (6,6:1), icône `Smiley`. Export CSV : colonne `humeur` ajoutée après `source`.
+- **Poussée dentaire retirée le 2026-11-08** avec Odilon : un suivi à part complexifiait trop. Elle relève plutôt d'un état observé, comme l'humeur. L'ajouter aux mots de l'humeur reste à décider.
 
 ## Données et confidentialité
 
@@ -129,7 +128,7 @@ Les données concernent un mineur.
 ### Schéma d'un événement
 
 ```js
-{ id, type: 'biberon' | 'selle' | 'sommeil' | 'humeur' | 'dents', timestamp, fin?, quantite?, selleType?, humeur?, source: 'maison' | 'creche' (toujours 'maison' depuis 2026-11-03), deviceId }
+{ id, type: 'biberon' | 'selle' | 'sommeil' | 'humeur', timestamp, fin?, quantite?, selleType?, humeur?, source: 'maison' | 'creche' (toujours 'maison' depuis 2026-11-03), deviceId }
 ```
 
 Un sommeil sans `fin` est en cours. Il n'y en a qu'un à la fois.
@@ -178,5 +177,5 @@ Points ouverts au 2026-11-03. Les retirer une fois tranchés, et reporter la dé
 - **Hors ligne** : résolu, l'app s'ouvre hors ligne une fois lancée une première fois avec du réseau (confirmé par Odilon le 2026-11-03).
 - **CSP de `public/_headers`** : ajoutée sans avoir été annoncée. À garder ou à retirer, selon Odilon.
 - **iPhone** : résolu, testé sur un vrai iPhone (roue des heures, copie du résumé, usage d'une main, lisibilité au soleil, icône sur l'écran d'accueil), tout fonctionne. App en usage quotidien (confirmé par Odilon le 2026-11-07).
-- **Humeur et dents, hypothèses à trancher** : la liste des quatre mots (fixe, sans saisie libre). Un mot par saisie plutôt que plusieurs. La poussée dentaire notée comme un moment plutôt que comme un état de la journée.
+- **Humeur, hypothèses à trancher** : la liste des quatre mots (fixe, sans saisie libre). Un mot par saisie plutôt que plusieurs. Ajouter ou non « Poussée dentaire » à ces mots.
 - **Hypothèses faibles signalées, non tranchées** : la frise ne montre qu'aujourd'hui. La source n'apparaît pas dans la frise. Toucher l'onglet Journée ne ferme pas l'édition. L'icône Baby pour Selle. Les libellés « dort depuis » et « réveil il y a ». « moins d'une minute » passe sur deux lignes.

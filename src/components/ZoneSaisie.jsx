@@ -1,24 +1,22 @@
 import { useCallback, useState } from 'react'
-import { Baby, Drop, Moon, Smiley, Sun, Tooth, X } from '@phosphor-icons/react'
-import { creerBiberon, creerDents, creerHumeur, creerSelle, creerSommeil } from '../domaine/evenements'
+import { Baby, Drop, Moon, Smiley, Sun, X } from '@phosphor-icons/react'
+import { creerBiberon, creerHumeur, creerSelle, creerSommeil } from '../domaine/evenements'
 import { sommeilEnCours } from '../domaine/journee'
 import { annulationAjout, annulationModif, annuler } from '../domaine/annulation'
 import SaisieBiberon from './SaisieBiberon'
 import SaisieSelle from './SaisieSelle'
 import SaisieSommeil from './SaisieSommeil'
 import SaisieHumeur from './SaisieHumeur'
-import SaisieDents from './SaisieDents'
 import Bandeau from './Bandeau'
 
-const TITRES = { biberon: 'Biberon', selle: 'Selle', sommeil: 'Sommeil', humeur: 'Humeur', dents: 'Poussée dentaire' }
-const POINTS = { biberon: 'bg-canard', selle: 'bg-selle', sommeil: 'bg-sommeil', humeur: 'bg-humeur', dents: 'bg-dents' }
+const TITRES = { biberon: 'Biberon', selle: 'Selle', sommeil: 'Sommeil', humeur: 'Humeur' }
+const POINTS = { biberon: 'bg-canard', selle: 'bg-selle', sommeil: 'bg-sommeil', humeur: 'bg-humeur' }
 
 // Les saisies secondaires : de petits liens sous les gros boutons. Seules,
 // elles deviennent de gros boutons.
 const SECONDAIRES = [
   { id: 'selle', libelle: 'Selle', Icone: Baby },
   { id: 'humeur', libelle: 'Humeur', Icone: Smiley },
-  { id: 'dents', libelle: 'Dents', Icone: Tooth },
 ]
 
 // Tout ce qui se touche du pouce, en bas de l'écran : le bandeau de la
@@ -121,7 +119,6 @@ export default function ZoneSaisie({ items, actions, deviceId, enfantId, actifs 
           {ouvert === 'humeur' && (
             <SaisieHumeur onEnregistrer={(humeur) => ajouter(creerHumeur({ ...champsCommuns(), humeur }), true)} />
           )}
-          {ouvert === 'dents' && <SaisieDents onEnregistrer={() => ajouter(creerDents(champsCommuns()), true)} />}
           {ouvert === 'sommeil' && (
             <SaisieSommeil
               onMaintenant={() => ajouter(creerSommeil(champsCommuns()), true)}
@@ -221,10 +218,6 @@ const TEINTES = {
   humeur: {
     plein: 'bg-humeur text-white border-humeur',
     ouvert: 'bg-humeurclair text-humeur border-humeur',
-  },
-  dents: {
-    plein: 'bg-dents text-white border-dents',
-    ouvert: 'bg-dentsclair text-dents border-dents',
   },
 }
 

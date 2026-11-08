@@ -15,19 +15,18 @@ export const ITEMS = [
   { id: 'sommeil', libelle: 'Sommeil', module: 'passation' },
   { id: 'selle', libelle: 'Selle', module: 'passation' },
   { id: 'humeur', libelle: 'Humeur', module: 'passation' },
-  { id: 'dents', libelle: 'Dents', module: 'passation' },
   { id: 'ventoline', libelle: 'Ventoline', module: 'sante' },
   { id: 'medicament', libelle: 'Médicaments', module: 'sante' },
   { id: 'temperature', libelle: 'Température', module: 'sante' },
 ]
 
 export const MODULES = [
-  { id: 'passation', libelle: 'Passation', detail: 'Biberon, sommeil, selle, humeur, dents' },
+  { id: 'passation', libelle: 'Passation', detail: 'Biberon, sommeil, selle, humeur' },
   { id: 'sante', libelle: 'Santé', detail: 'Ventoline, médicaments, température' },
 ]
 
 // Les suivis du premier enfant à la migration : ceux de l'app d'avant les
-// enfants. Humeur et dents s'activent dans la fiche (2026-11-07).
+// enfants. L'humeur s'active dans la fiche (2026-11-07).
 export const ITEMS_PASSATION = ['biberon', 'sommeil', 'selle']
 
 const idItems = ITEMS.map((i) => i.id)

@@ -22,13 +22,11 @@ describe('exportCsv', () => {
     )
   })
 
-  it('une humeur et une poussée dentaire', () => {
+  it('une humeur', () => {
     const csv = exportCsv([
       { id: 'h', type: 'humeur', timestamp: Date.UTC(2026, 9, 21, 9, 0), humeur: 'ronchon', source: 'maison' },
-      { id: 'd', type: 'dents', timestamp: Date.UTC(2026, 9, 21, 10, 0), source: 'maison' },
     ]).split('\n')
     expect(csv[1]).toBe('h,humeur,2026-10-21T09:00:00.000Z,,,,maison,ronchon')
-    expect(csv[2]).toBe('d,dents,2026-10-21T10:00:00.000Z,,,,maison,')
   })
 
   it('échappe les virgules et guillemets', () => {

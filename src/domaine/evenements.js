@@ -9,9 +9,8 @@
 // - Sommeil : `timestamp` est l'endormissement, `fin` le réveil. Sans `fin`,
 //   le sommeil est en cours.
 // - Humeur : `humeur` parmi HUMEURS, ce que la crèche ou le parent raconte.
-// - Dents : une poussée dentaire signalée, rien d'autre que l'heure.
 
-export const TYPES = ['biberon', 'selle', 'sommeil', 'humeur', 'dents']
+export const TYPES = ['biberon', 'selle', 'sommeil', 'humeur']
 export const SOURCES = ['maison', 'creche']
 export const QUANTITES_RAPIDES = [90, 120, 150, 180]
 export const QUANTITE_MAX = 500
@@ -60,10 +59,6 @@ export function creerSommeil({ fin, ...champs }) {
 
 export function creerHumeur({ humeur, ...champs }) {
   return estValide({ ...base('humeur', champs), humeur })
-}
-
-export function creerDents(champs) {
-  return estValide(base('dents', champs))
 }
 
 function quantiteValide(q) {

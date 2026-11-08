@@ -38,10 +38,10 @@ function ligne(titre, liste, format, vide = 'aucun') {
   return `${titre} : ${liste.length ? liste.map(format).join(', ') : vide}.`
 }
 
-const ORDRE_PASSATION = ['biberon', 'selle', 'sommeil', 'humeur', 'dents']
+const ORDRE_PASSATION = ['biberon', 'selle', 'sommeil', 'humeur']
 
 // Le texte du bouton "Copier en texte", une ligne par type, prêt à coller
-// dans un message. Humeur et dents n'ont pas de ligne quand rien n'est noté :
+// dans un message. L'humeur n'a pas de ligne quand rien n'est noté :
 // « Humeur : aucune » se lirait comme un jugement, et le texte reste court.
 export function texteResume(items, maintenant = Date.now(), prenom = '', actifs = ['biberon', 'selle', 'sommeil']) {
   const jour = evenementsDuJour(items, maintenant)
@@ -51,7 +51,6 @@ export function texteResume(items, maintenant = Date.now(), prenom = '', actifs 
     selle: () => ligne('Selles', deType('selle'), selle, 'aucune'),
     sommeil: () => ligne('Sommeil', deType('sommeil'), (e) => sommeil(e, maintenant)),
     humeur: () => deType('humeur').length && ligne('Humeur', deType('humeur'), humeur),
-    dents: () => deType('dents').length && ligne('Poussée dentaire', deType('dents'), (e) => heureCourte(e.timestamp)),
   }
   const corps = ORDRE_PASSATION.filter((t) => actifs.includes(t)).map((t) => lignes[t]()).filter(Boolean)
   return [enTete(prenom, maintenant), ...corps].join('\n')
