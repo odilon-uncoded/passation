@@ -114,10 +114,20 @@ export default function ZoneSaisie({ items, actions, deviceId, enfantId, actifs 
             />
           )}
           {ouvert === 'selle' && (
-            <SaisieSelle onEnregistrer={(selleType) => ajouter(creerSelle({ ...champsCommuns(), selleType }), true)} />
+            <SaisieSelle
+              onMaintenant={(selleType) => ajouter(creerSelle({ ...champsCommuns(), selleType }), true)}
+              onEnregistrer={(selleType, timestamp) =>
+                ajouter(creerSelle({ source: SOURCE, deviceId, enfantId, timestamp, selleType }), false)
+              }
+            />
           )}
           {ouvert === 'humeur' && (
-            <SaisieHumeur onEnregistrer={(humeur) => ajouter(creerHumeur({ ...champsCommuns(), humeur }), true)} />
+            <SaisieHumeur
+              onMaintenant={(humeur) => ajouter(creerHumeur({ ...champsCommuns(), humeur }), true)}
+              onEnregistrer={(humeur, timestamp) =>
+                ajouter(creerHumeur({ source: SOURCE, deviceId, enfantId, timestamp, humeur }), false)
+              }
+            />
           )}
           {ouvert === 'sommeil' && (
             <SaisieSommeil

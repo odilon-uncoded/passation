@@ -163,6 +163,8 @@ export default function App() {
           enfantId={enfant.id === premierId ? undefined : enfant.id}
           actifs={itemsDuModule(enfant, 'passation')}
           onAccueil={accueil}
+          modules={modulesDeEnfant(enfant)}
+          onModule={(m) => ouvrirModule(enfant, m)}
         />
       )
     }
@@ -180,6 +182,8 @@ export default function App() {
           enfantId={enfant.id}
           actifs={itemsDuModule(enfant, 'sante')}
           onAccueil={accueil}
+          modules={modulesDeEnfant(enfant)}
+          onModule={(m) => ouvrirModule(enfant, m)}
           protocole={protocoleValide(protocoles.find((p) => p.id === enfant.id))}
           actionsProtocoles={actionsProtocoles}
           crises={crises}

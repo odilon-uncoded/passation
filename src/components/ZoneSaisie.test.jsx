@@ -267,3 +267,16 @@ describe('humeur', () => {
     expect(stocke()[0]).toMatchObject({ type: 'humeur', humeur: 'calme' })
   })
 })
+
+describe('même validation partout', () => {
+  it('une selle il y a 30 min passe par le récapitulatif', () => {
+    renderPassation()
+    tap('Noter une selle')
+    tap('30 min')
+    tap('Liquide')
+    expect(stocke()).toEqual([])
+    expect(screen.getByLabelText('Récapitulatif')).toHaveTextContent('Selle liquide à 16h30')
+    tap('Confirmer')
+    expect(stocke()[0]).toMatchObject({ type: 'selle', selleType: 'liquide', timestamp: at(21, 16, 30) })
+  })
+})

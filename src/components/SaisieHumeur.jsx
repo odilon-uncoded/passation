@@ -1,28 +1,37 @@
 import { useState } from 'react'
 import { libelleSaisie } from '../domaine/libelles'
 import { ChoixHumeur } from './Choix'
+import ChoixQuand, { tsDepuisQuand } from './ChoixQuand'
+import Recapitulatif from './Recapitulatif'
 
-// Comme la selle : le mot choisi s'ajoute au récapitulatif, rien n'est
-// enregistré avant « Confirmer ». L'heure est celle du tap, corrigeable dans
-// le bandeau.
-export default function SaisieHumeur({ onEnregistrer }) {
+// Comme toutes les saisies : l'heure (Maintenant d'office), le mot, puis le
+// récapitulatif à confirmer. Avec « Maintenant », l'heure est celle du tap sur
+// Confirmer, corrigeable dans le bandeau.
+export default function SaisieHumeur({ onMaintenant, onEnregistrer }) {
+  const [quand, setQuand] = useState('maintenant')
+  const [heure, setHeure] = useState('')
   const [humeur, setHumeur] = useState(null)
+  const ts = tsDepuisQuand(quand, heure)
+  const pret = humeur != null && ts !== null
+  const confirmer = () => (quand === 'maintenant' ? onMaintenant(humeur) : onEnregistrer(humeur, ts))
+
   return (
-    <div className="flex flex-col gap-3">
-      <ChoixHumeur valeur={humeur} onChoisir={setHumeur} />
-      <div aria-label="Récapitulatif" className="shrink-0 rounded-lg bg-fond border-2 border-encre p-2 flex items-center gap-2">
-        <p className="flex-1 min-w-0 text-base font-semibold leading-snug">
-          {humeur ? libelleSaisie({ type: 'humeur', humeur, timestamp: Date.now() }) : 'Choisis un mot.'}
-        </p>
-        <button
-          type="button"
-          disabled={!humeur}
-          onClick={() => onEnregistrer(humeur)}
-          className="min-h-cible px-4 rounded-lg bg-canard text-white text-lg font-semibold disabled:opacity-30 shrink-0"
-        >
-          Confirmer
-        </button>
+    <div className="flex flex-col gap-3 flex-1 min-h-0">
+      <div className="flex flex-col gap-3 overflow-y-auto min-h-0 [&>*]:shrink-0">
+        <ChoixQuand quand={quand} heure={heure} onQuand={setQuand} onHeure={setHeure} />
+        <ChoixHumeur valeur={humeur} onChoisir={setHumeur} />
       </div>
+      <Recapitulatif
+        pret={pret}
+        onConfirmer={confirmer}
+        texte={
+          pret
+            ? libelleSaisie({ type: 'humeur', humeur, timestamp: ts })
+            : ts === null
+              ? 'Choisis l’heure et un mot.'
+              : 'Choisis un mot.'
+        }
+      />
     </div>
   )
 }

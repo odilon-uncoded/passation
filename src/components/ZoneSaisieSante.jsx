@@ -27,8 +27,9 @@ const TEINTES = {
 
 // La saisie du module Santé, en bas de l'écran : le bandeau de la dernière
 // saisie, le panneau du suivi choisi et un gros bouton par suivi activé.
-// « Maintenant » enregistre tout de suite pour la Ventoline ; une autre heure
-// et toute température passent par un récapitulatif à confirmer.
+// Chaque saisie passe par le même récapitulatif à confirmer que dans Passation.
+// Seul « Noter N bouffées », pendant une crise, enregistre en un tap (bandeau
+// Annuler).
 export default function ZoneSaisieSante({ items, actions, deviceId, enfantId, actifs, crise, medicaments = [], onAjouterMedicament }) {
   const [ouvert, setOuvert] = useState(null)
   // Le médicament choisi dans le panneau. Avec un seul médicament, pas de choix à faire.
@@ -143,6 +144,7 @@ export default function ZoneSaisieSante({ items, actions, deviceId, enfantId, ac
           )}
           {ouvert === 'temperature' && (
             <SaisieTemperature
+              onMaintenant={(degres) => ajouter(creerTemperature({ ...commun, timestamp: Date.now(), degres }), true)}
               onEnregistrer={(degres, timestamp) => ajouter(creerTemperature({ ...commun, timestamp, degres }), false)}
             />
           )}

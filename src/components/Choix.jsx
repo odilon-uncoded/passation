@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { HUMEURS, QUANTITES_RAPIDES, QUANTITE_MAX, SELLE_TYPES } from '../domaine/evenements'
 
-const bouton = (actif) =>
+// Le même bouton de choix partout, Passation et Santé : canard quand il est
+// choisi.
+export const bouton = (actif) =>
   `min-h-cible rounded-lg text-lg font-semibold border-2 ${
     actif ? 'bg-canard text-white border-encre' : 'bg-fond text-encre border-encre'
   }`
