@@ -1,27 +1,37 @@
 import { useState } from 'react'
 import { libelleSaisie } from '../domaine/libelles'
 import { ChoixSelle } from './Choix'
+import ChoixQuand, { tsDepuisQuand } from './ChoixQuand'
+import Recapitulatif from './Recapitulatif'
 
-// Le type s'ajoute au récapitulatif, rien n'est enregistré avant « Confirmer »
-// (2026-11-05). L'heure est celle du tap sur Confirmer, corrigeable dans le bandeau.
-export default function SaisieSelle({ onEnregistrer }) {
+// Comme toutes les saisies : l'heure (Maintenant d'office), le type, puis le
+// récapitulatif à confirmer. Avec « Maintenant », l'heure est celle du tap sur
+// Confirmer, corrigeable dans le bandeau.
+export default function SaisieSelle({ onMaintenant, onEnregistrer }) {
+  const [quand, setQuand] = useState('maintenant')
+  const [heure, setHeure] = useState('')
   const [selleType, setSelleType] = useState(null)
+  const ts = tsDepuisQuand(quand, heure)
+  const pret = selleType != null && ts !== null
+  const confirmer = () => (quand === 'maintenant' ? onMaintenant(selleType) : onEnregistrer(selleType, ts))
+
   return (
-    <div className="flex flex-col gap-3">
-      <ChoixSelle valeur={selleType} onChoisir={setSelleType} />
-      <div aria-label="Récapitulatif" className="shrink-0 rounded-lg bg-fond border-2 border-encre p-2 flex items-center gap-2">
-        <p className="flex-1 min-w-0 text-base font-semibold leading-snug">
-          {selleType ? libelleSaisie({ type: 'selle', selleType, timestamp: Date.now() }) : 'Choisis le type.'}
-        </p>
-        <button
-          type="button"
-          disabled={!selleType}
-          onClick={() => onEnregistrer(selleType)}
-          className="min-h-cible px-4 rounded-lg bg-canard text-white text-lg font-semibold disabled:opacity-30 shrink-0"
-        >
-          Confirmer
-        </button>
+    <div className="flex flex-col gap-3 flex-1 min-h-0">
+      <div className="flex flex-col gap-3 overflow-y-auto min-h-0 [&>*]:shrink-0">
+        <ChoixQuand quand={quand} heure={heure} onQuand={setQuand} onHeure={setHeure} />
+        <ChoixSelle valeur={selleType} onChoisir={setSelleType} />
       </div>
+      <Recapitulatif
+        pret={pret}
+        onConfirmer={confirmer}
+        texte={
+          pret
+            ? libelleSaisie({ type: 'selle', selleType, timestamp: ts })
+            : ts === null
+              ? 'Choisis l’heure et le type.'
+              : 'Choisis le type.'
+        }
+      />
     </div>
   )
 }

@@ -20,6 +20,8 @@ export default function ModuleSante({
   enfantId,
   actifs,
   onAccueil,
+  modules,
+  onModule,
   protocole,
   actionsProtocoles,
   crises,
@@ -93,7 +95,7 @@ export default function ModuleSante({
   return (
     <div className="h-dvh flex flex-col bg-papier">
       <main className="flex-1 min-h-0 overflow-y-auto px-4 pt-[max(0.5rem,env(safe-area-inset-top))]">
-        <EnteteModule libelle={libelle} module="Santé" onAccueil={onAccueil} />
+        <EnteteModule libelle={libelle} module="Santé" modules={modules} onModule={onModule} onAccueil={onAccueil} />
         {ecran === 'maintenant' && (
           <div className="flex flex-col gap-4 pb-4">
             {avecCrise && (

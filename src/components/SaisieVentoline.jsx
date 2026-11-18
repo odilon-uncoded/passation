@@ -1,11 +1,9 @@
+import { bouton } from './Choix'
 import { useState } from 'react'
 import { BOUFFEES_MAX, BOUFFEES_RAPIDES, libelleSaisieSante } from '../domaine/sante'
 import ChoixQuand, { tsDepuisQuand } from './ChoixQuand'
+import Recapitulatif from './Recapitulatif'
 
-const bouton = (actif) =>
-  `min-h-cible rounded-xl text-lg font-semibold border-2 ${
-    actif ? 'bg-ventoline text-white border-ventoline' : 'bg-fond text-encre border-filet'
-  }`
 
 // Le nombre de bouffées : des choix rapides et un champ libre. Les nombres
 // proposés ne sont pas des conseils, juste des raccourcis de saisie.
@@ -72,27 +70,21 @@ export default function SaisieVentoline({ onMaintenant, onEnregistrer }) {
 
   return (
     <div className="flex flex-col gap-3 flex-1 min-h-0">
-      <div className="flex flex-col gap-3 overflow-y-auto min-h-0">
+      <div className="flex flex-col gap-3 overflow-y-auto min-h-0 [&>*]:shrink-0">
         <ChoixQuand quand={quand} heure={heure} onQuand={setQuand} onHeure={setHeure} />
         <ChoixBouffees valeur={bouffees} onChoisir={setBouffees} />
       </div>
-      <div aria-label="Récapitulatif" className="shrink-0 rounded-lg bg-fond border-2 border-encre p-2 flex items-center gap-2">
-        <p className="flex-1 min-w-0 text-base font-semibold leading-snug">
-          {pret
-          ? libelleSaisieSante({ type: 'ventoline', bouffees, timestamp: ts })
-          : ts === null
-            ? 'Choisis l’heure et le nombre de bouffées.'
-            : 'Choisis le nombre de bouffées.'}
-        </p>
-        <button
-          type="button"
-          disabled={!pret}
-          onClick={confirmer}
-          className="min-h-cible px-4 rounded-lg bg-ventoline text-white text-lg font-semibold disabled:opacity-30 shrink-0"
-        >
-          Confirmer
-        </button>
-      </div>
+      <Recapitulatif
+        pret={pret}
+        onConfirmer={confirmer}
+        texte={
+          pret
+            ? libelleSaisieSante({ type: 'ventoline', bouffees, timestamp: ts })
+            : ts === null
+              ? 'Choisis l’heure et le nombre de bouffées.'
+              : 'Choisis le nombre de bouffées.'
+        }
+      />
     </div>
   )
 }

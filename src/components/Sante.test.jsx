@@ -251,3 +251,26 @@ describe('résumé à copier (Santé)', () => {
     expect(screen.getByRole('button', { name: 'Copié' })).toBeInTheDocument()
   })
 })
+
+describe('bascule Passation | Santé', () => {
+  const deux = { id: 'e2', prenom: 'Noa', items: ['biberon', 'ventoline'], creeLe: 10 }
+
+  it('passe d’un module à l’autre sans repasser par l’accueil', () => {
+    semerEnfants([ENFANT_TEST, deux])
+    render(<App />)
+    tap('Ouvrir Noa')
+    tap(/^Passation/)
+    expect(screen.getByRole('button', { name: 'Passation', pressed: true })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Biberon' })).toBeInTheDocument()
+    tap('Santé')
+    expect(screen.getByRole('button', { name: 'Ventoline' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Biberon' })).toBeNull()
+  })
+
+  it('pas de bascule pour un enfant à un seul module', () => {
+    semerEnfants([ENFANT_TEST])
+    render(<App />)
+    tap('Ouvrir Bébé')
+    expect(screen.queryByRole('group', { name: 'Module' })).toBeNull()
+  })
+})

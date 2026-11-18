@@ -114,6 +114,18 @@ Retour d'une maman : les passations à la crèche portent autant sur l'humeur qu
 - Couleur `humeur` #A3345C (6,6:1), icône `Smiley`. Export CSV : colonne `humeur` ajoutée après `source`.
 - **Poussée dentaire retirée le 2026-11-08** avec Odilon : un suivi à part complexifiait trop. Elle relève plutôt d'un état observé, comme l'humeur. L'ajouter aux mots de l'humeur reste à décider.
 
+### Bascule de module et validation unique (2026-11-18)
+
+Demandés par Odilon.
+
+- **Bascule Passation | Santé** en haut de l'écran (`EnteteModule`), pour un enfant qui a les deux modules : on change de module sans repasser par l'accueil. Elle met aussi à jour « Reprendre ». Absente pour un enfant à un seul module, et dans les éditeurs (médicament, protocole).
+- **Un seul système de validation**, Passation et Santé : l'heure (« Maintenant » d'office, « il y a 15 min / 30 min / 1 h », « Autre heure »), la valeur, puis le même récapitulatif à « Confirmer » (`Recapitulatif.jsx`). Avec « Maintenant », l'heure est celle du tap sur Confirmer et le bandeau permet Annuler et la correction d'heure.
+  - Selle et Humeur gagnent le choix de l'heure (avant : toujours « maintenant »).
+  - Température : « Maintenant » se comporte comme les autres (heure du tap, bandeau réglable).
+  - Confirmer est toujours `canard`, les choix sélectionnés aussi (bouffées et dose étaient aux couleurs du suivi).
+- **Exceptions gardées, en un tap** : « Il dort maintenant » et « Réveil » (décision du 2026-11-05), « Noter N bouffées » pendant une crise. Chacune a un bandeau Annuler.
+- Sur iPhone SE, le panneau Selle ou Humeur défile pour atteindre les choix, comme Biberon.
+
 ## Données et confidentialité
 
 Les données concernent un mineur.
@@ -177,5 +189,6 @@ Points ouverts au 2026-11-03. Les retirer une fois tranchés, et reporter la dé
 - **Hors ligne** : résolu, l'app s'ouvre hors ligne une fois lancée une première fois avec du réseau (confirmé par Odilon le 2026-11-03).
 - **CSP de `public/_headers`** : ajoutée sans avoir été annoncée. À garder ou à retirer, selon Odilon.
 - **iPhone** : résolu, testé sur un vrai iPhone (roue des heures, copie du résumé, usage d'une main, lisibilité au soleil, icône sur l'écran d'accueil), tout fonctionne. App en usage quotidien (confirmé par Odilon le 2026-11-07).
+- **Exceptions à la validation unique** : garder « Noter N bouffées » en un tap pendant une crise, ou le faire passer par Confirmer.
 - **Humeur, hypothèses à trancher** : la liste des quatre mots (fixe, sans saisie libre). Un mot par saisie plutôt que plusieurs. Ajouter ou non « Poussée dentaire » à ces mots.
 - **Hypothèses faibles signalées, non tranchées** : la frise ne montre qu'aujourd'hui. La source n'apparaît pas dans la frise. Toucher l'onglet Journée ne ferme pas l'édition. L'icône Baby pour Selle. Les libellés « dort depuis » et « réveil il y a ». « moins d'une minute » passe sur deux lignes.
