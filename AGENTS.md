@@ -118,7 +118,7 @@ Retour d'une maman : les passations à la crèche portent autant sur l'humeur qu
 
 Demandés par Odilon.
 
-- **Bascule Passation | Santé** en haut de l'écran (`EnteteModule`), pour un enfant qui a les deux modules : on change de module sans repasser par l'accueil. Elle met aussi à jour « Reprendre ». Absente pour un enfant à un seul module, et dans les éditeurs (médicament, protocole).
+- **Bascule Passation | Santé** en haut de l'écran (`EnteteModule`), pour un enfant qui a les deux modules : on change de module sans repasser par l'accueil. Elle met aussi à jour « Reprendre ». Absente pour un enfant à un seul module, et dans les éditeurs (médicament, protocole). Collée en haut de l'écran quand on fait défiler (`sticky`) ; pendant une saisie, la zone du haut rétrécit et elle laisse la place aux boutons.
 - **Un seul système de validation**, Passation et Santé : l'heure (« Maintenant » d'office, « il y a 15 min / 30 min / 1 h », « Autre heure »), la valeur, puis le même récapitulatif à « Confirmer » (`Recapitulatif.jsx`). Avec « Maintenant », l'heure est celle du tap sur Confirmer et le bandeau permet Annuler et la correction d'heure.
   - Selle et Humeur gagnent le choix de l'heure (avant : toujours « maintenant »).
   - Température : « Maintenant » se comporte comme les autres (heure du tap, bandeau réglable).
