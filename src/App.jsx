@@ -7,6 +7,7 @@ import { CLE_CRISES, CLE_PROTOCOLES, protocoleValide } from './domaine/crise'
 import { CLE_DOLIPRANE, CLE_MEDICAMENTS, ficheDepuisReglageDoliprane, medicamentsDeEnfant } from './domaine/medicaments'
 import { CLE_REMISES, creerRemise, remiseValide, sansMasques } from './domaine/remise'
 import {
+  CLE_DERNIERS_MODULES,
   CLE_ENFANTS,
   CLE_REPRISE,
   ID_PREMIER_ENFANT,
@@ -18,10 +19,10 @@ import {
   itemsDuModule,
   itemsValides,
   libelleEnfant,
+  moduleAOuvrir,
   modulesDeEnfant,
 } from './domaine/enfants'
 import Accueil from './components/Accueil'
-import ChoixModule from './components/ChoixModule'
 import EditeurEnfant from './components/EditeurEnfant'
 import ModulePassation from './components/ModulePassation'
 import ModuleSante from './components/ModuleSante'
@@ -81,6 +82,15 @@ function lireReprise() {
   }
 }
 
+function lireDerniersModules() {
+  try {
+    const o = JSON.parse(lire(CLE_DERNIERS_MODULES) ?? '{}')
+    return o && typeof o === 'object' && !Array.isArray(o) ? o : {}
+  } catch {
+    return {}
+  }
+}
+
 // Les collections sont montées ici et nulle part ailleurs : useLocalCollection
 // ne partage pas son état entre deux instances.
 export default function App() {
@@ -107,14 +117,13 @@ export default function App() {
     const r = { enfantId: enfant.id, module }
     ecrire(CLE_REPRISE, JSON.stringify(r))
     setReprise(r)
+    ecrire(CLE_DERNIERS_MODULES, JSON.stringify({ ...lireDerniersModules(), [enfant.id]: module }))
     setVue({ ecran: 'module', enfantId: enfant.id, module })
   }
 
-  const ouvrirEnfant = (enfant) => {
-    const modules = modulesDeEnfant(enfant)
-    if (modules.length === 1) ouvrirModule(enfant, modules[0].id)
-    else setVue({ ecran: 'modules', enfantId: enfant.id })
-  }
+  // Un tap sur l'enfant ouvre directement un module : le dernier utilisé pour
+  // lui, sinon Passation. La bascule en haut de l'écran change de module.
+  const ouvrirEnfant = (enfant) => ouvrirModule(enfant, moduleAOuvrir(enfant, lireDerniersModules()))
 
   // Le bouton « Reprendre » n'apparaît que si l'enfant et le module existent
   // encore (un suivi désactivé depuis ferme la porte).
@@ -196,22 +205,6 @@ export default function App() {
   }
 
   const habillage = 'h-dvh overflow-y-auto bg-papier px-4 pt-[max(1rem,env(safe-area-inset-top))]'
-
-  if (vue.ecran === 'modules' && parId(vue.enfantId)) {
-    const enfant = parId(vue.enfantId)
-    return (
-      <div className={habillage}>
-        <button type="button" onClick={accueil} className="min-h-cible -ml-2 px-2 mb-2 font-semibold text-canard">
-          Accueil
-        </button>
-        <ChoixModule
-          libelle={libelleDe(enfant)}
-          modules={modulesDeEnfant(enfant)}
-          onChoisir={(m) => ouvrirModule(enfant, m)}
-        />
-      </div>
-    )
-  }
 
   if (vue.ecran === 'editeur') {
     const enfant = vue.enfantId ? parId(vue.enfantId) : null

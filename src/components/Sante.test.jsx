@@ -204,12 +204,12 @@ describe('Santé : par enfant et par suivi', () => {
     expect(screen.getByRole('button', { name: 'Température' })).toBeInTheDocument()
   })
 
-  it('un enfant avec Passation et Santé passe par le choix du module', () => {
+  it('un enfant avec Passation et Santé s’ouvre sur Passation, Santé est à un tap', () => {
     semerEnfants([{ ...ENFANT_TEST, items: ['biberon', 'ventoline'] }])
     render(<App />)
     tap('Ouvrir Bébé')
-    expect(screen.getByRole('heading', { name: 'Bébé' })).toBeInTheDocument()
-    tap(/^Santé/)
+    expect(screen.getByRole('button', { name: 'Biberon' })).toBeInTheDocument()
+    tap('Santé')
     expect(screen.getByRole('button', { name: 'Ventoline' })).toBeInTheDocument()
     tap('Accueil')
     tap('Reprendre : Bébé, Santé')
@@ -259,12 +259,32 @@ describe('bascule Passation | Santé', () => {
     semerEnfants([ENFANT_TEST, deux])
     render(<App />)
     tap('Ouvrir Noa')
-    tap(/^Passation/)
     expect(screen.getByRole('button', { name: 'Passation', pressed: true })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Biberon' })).toBeInTheDocument()
     tap('Santé')
     expect(screen.getByRole('button', { name: 'Ventoline' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Biberon' })).toBeNull()
+  })
+
+  it('un tap sur l’enfant ouvre Passation la première fois, sans écran de choix', () => {
+    semerEnfants([ENFANT_TEST, deux])
+    render(<App />)
+    tap('Ouvrir Noa')
+    expect(screen.getByRole('button', { name: 'Passation', pressed: true })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Biberon' })).toBeInTheDocument()
+  })
+
+  it('rouvre le dernier module de cet enfant, même après un autre enfant', () => {
+    semerEnfants([ENFANT_TEST, deux])
+    render(<App />)
+    tap('Ouvrir Noa')
+    tap('Santé')
+    tap('Accueil')
+    tap('Ouvrir Bébé')
+    tap('Accueil')
+    tap('Ouvrir Noa')
+    expect(screen.getByRole('button', { name: 'Santé', pressed: true })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ventoline' })).toBeInTheDocument()
   })
 
   it('pas de bascule pour un enfant à un seul module', () => {
