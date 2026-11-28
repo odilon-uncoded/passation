@@ -8,6 +8,8 @@
 
 export const CLE_ENFANTS = 'ps-enfants'
 export const CLE_REPRISE = 'ps-reprise'
+// Le dernier module ouvert, par enfant : { [enfantId]: moduleId }.
+export const CLE_DERNIERS_MODULES = 'ps-derniers-modules'
 
 // Les suivis qu'on peut activer. Chacun appartient à un module.
 export const ITEMS = [
@@ -21,8 +23,8 @@ export const ITEMS = [
 ]
 
 export const MODULES = [
-  { id: 'passation', libelle: 'Passation', detail: 'Biberon, sommeil, selle, humeur' },
-  { id: 'sante', libelle: 'Santé', detail: 'Ventoline, médicaments, température' },
+  { id: 'passation', libelle: 'Passation' },
+  { id: 'sante', libelle: 'Santé' },
 ]
 
 // Les suivis du premier enfant à la migration : ceux de l'app d'avant les
@@ -75,6 +77,14 @@ export function libelleItems(enfant) {
 // Les modules qui ont au moins un suivi activé.
 export function modulesDeEnfant(enfant) {
   return MODULES.filter((m) => ITEMS.some((i) => i.module === m.id && enfant.items.includes(i.id)))
+}
+
+// Le module qui s'ouvre quand on touche l'enfant : le dernier ouvert pour lui,
+// s'il existe encore, sinon le premier (Passation).
+export function moduleAOuvrir(enfant, derniers = {}) {
+  const modules = modulesDeEnfant(enfant)
+  const dernier = derniers?.[enfant.id]
+  return modules.some((m) => m.id === dernier) ? dernier : modules[0]?.id
 }
 
 export function itemsDuModule(enfant, module) {

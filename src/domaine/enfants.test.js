@@ -7,6 +7,7 @@ import {
   itemsValides,
   libelleEnfant,
   libelleItems,
+  moduleAOuvrir,
   modulesDeEnfant,
 } from './enfants'
 
@@ -54,5 +55,26 @@ describe('enfants', () => {
     const b = { id: '2', enfantId: 'e2' }
     expect(evenementsDeEnfant([a, b], { id: 'e1' }, 'e1')).toEqual([a])
     expect(evenementsDeEnfant([a, b], { id: 'e2' }, 'e1')).toEqual([b])
+  })
+})
+
+describe('moduleAOuvrir', () => {
+  const deux = { id: 'e2', prenom: '', items: ['biberon', 'ventoline'], creeLe: 10 }
+  const passationSeule = { id: 'e3', prenom: '', items: ['biberon'], creeLe: 20 }
+
+  it('Passation la première fois', () => {
+    expect(moduleAOuvrir(deux, {})).toBe('passation')
+  })
+
+  it('le dernier module ouvert pour cet enfant', () => {
+    expect(moduleAOuvrir(deux, { e2: 'sante' })).toBe('sante')
+  })
+
+  it('ignore le dernier module d’un autre enfant', () => {
+    expect(moduleAOuvrir(deux, { e3: 'sante' })).toBe('passation')
+  })
+
+  it('un module désactivé depuis : retour au premier', () => {
+    expect(moduleAOuvrir(passationSeule, { e3: 'sante' })).toBe('passation')
   })
 })
