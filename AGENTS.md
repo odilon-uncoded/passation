@@ -6,7 +6,7 @@ PWA React pour noter, d'une main, ce qui se dit à la crèche au dépôt et à l
 
 Une passation de 2 minutes, debout, un bébé dans un bras, parfois en plein soleil devant la crèche. Tout choix se juge à ça. Une fonctionnalité qui n'aide pas cette passation sort.
 
-- Saisie en 1 ou 2 taps : Biberon puis quantité, Selle puis type, Sommeil en un tap (début, puis « Réveil »).
+- Saisie en peu de taps : Biberon puis Confirmer pour la quantité habituelle (sinon Biberon, quantité, Confirmer), Selle puis type, Sommeil en un tap (début, puis « Réveil »).
 - Cibles tactiles d'au moins 56 px, actions dans la zone du pouce en bas d'écran.
 - Un seul thème clair à fort contraste. Pas de mode sombre en v1.
 
@@ -63,7 +63,7 @@ Décidés avec Odilon. Le module Médicaments (Ventoline, Doliprane, températur
 
 - **L'app s'ouvre sur l'accueil** (« Qui suit-on ? »), qui remplace « l'app s'ouvre toujours sur Maintenant ». Un gros bouton **Reprendre : enfant · module** ramène au dernier endroit utilisé (`ps-reprise`), pour garder la saisie rapide à la crèche. Il disparaît si l'enfant ou le module n'existe plus.
 - **Un enfant = un prénom (facultatif) + les suivis qu'on active** (`ps-enfants`, schéma `{ id, prenom, items, creeLe }`). Un onboarding (première ouverture, « Ajouter un enfant », roue crantée pour modifier) fait choisir les suivis : chaque enfant n'a que ce dont il a besoin. Un suivi désactivé n'apparaît nulle part (boutons, « Depuis le dernier... », résumé).
-- **Modules** : Passation (biberon, sommeil, selle) existe. Si un enfant n'a qu'un module, un tap sur lui l'ouvre directement. Le catalogue `ITEMS` et `MODULES` est dans `src/domaine/enfants.js`.
+- **Modules** : Passation (biberon, sommeil, selle) existe. Un tap sur l'enfant ouvre directement un module (voir « Saisie plus rapide », 2026-11-28 : plus d'écran de choix du module). Le catalogue `ITEMS` et `MODULES` est dans `src/domaine/enfants.js`.
 - **Migration sans perte** : quelqu'un qui a déjà des saisies ou un prénom devient le premier enfant (`enfant-1`, avec ses saisies). Ses événements ne bougent pas et n'ont toujours pas d'`enfantId`. Seuls les événements des enfants suivants portent `enfantId`.
 - **Le prénom vit dans la fiche de l'enfant**, jamais dans un événement ni dans l'export. Sans prénom : « Bébé » pour le premier, « Enfant 2 » ensuite. Le code et le dépôt sont publics : aucun prénom, aucune donnée de santé dedans.
 - **Pas de suppression d'enfant pour l'instant** : elle effacerait ses saisies.
@@ -126,13 +126,24 @@ Demandés par Odilon.
 - **Exceptions gardées, en un tap** : « Il dort maintenant » et « Réveil » (décision du 2026-11-05), « Noter N bouffées » pendant une crise. Chacune a un bandeau Annuler.
 - Sur iPhone SE, le panneau Selle ou Humeur défile pour atteindre les choix, comme Biberon.
 
+### Saisie plus rapide (2026-11-28)
+
+Décidée avec Odilon : faciliter la prise d'information et sa validation.
+
+- **Plus d'écran « choix du module »** : il répétait l'accueil et la bascule Passation | Santé. Un tap sur l'enfant ouvre le dernier module utilisé pour lui (`ps-derniers-modules`, `moduleAOuvrir`), Passation la première fois ou si ce module a été désactivé. « Reprendre » reste.
+- **Quantités du biberon centrées sur le dernier** (`src/domaine/quantites.js`) : 5 valeurs par pas de 30 ml autour du dernier biberon connu de l'enfant (7 jours, « ? » ignoré, arrondi au multiple de 30), tenues entre 30 et 480. Sans biberon connu : 90 à 210. Ce sont des raccourcis de saisie, pas une recommandation. Dans l'édition d'un biberon de la frise, les choix se centrent sur sa quantité.
+- **Dernière quantité choisie d'office** : un biberon habituel « maintenant » passe de 3 à 2 taps (Biberon, Confirmer). Révision de la décision du 2026-11-05 : Confirmer et le récapitulatif restent, seule la quantité n'est plus à toucher. Une dernière quantité libre (135) revient dans le champ « Autre ».
+- **« ? » à côté du champ libre** (« Autre (ml) | OK | ? ») : six boutons sur une ligne feraient des cibles de 42 px.
+- Effet connu : après « Repartir de zéro », les saisies masquées ne comptent plus, les choix reviennent à 90 à 210 jusqu'au biberon suivant.
+- **Écartés** : la saisie à la suite (panneau qui reste ouvert après Confirmer, gain d'un tap jugé trop faible), l'ouverture directe de Santé pendant une crise.
+
 ## Données et confidentialité
 
 Les données concernent un mineur.
 
 - **Local-first** : tout reste sur l'appareil, en localStorage. Aucun serveur, aucun traceur, aucun CDN, polices système.
 - Ne collecter que ce qui est affiché. Le prénom est optionnel, dans sa propre clé, et ne figure jamais dans un événement ni dans l'export.
-- Clés préfixées `ps-`. `ps-enfants` porte les enfants et leurs suivis, `ps-reprise` le dernier endroit ouvert, `ps-remises` les remises à zéro de Passation, `ps-medicaments` les fiches médicaments (`ps-doliprane` n'est plus lue après la migration), `ps-evenements` la collection d'événements, `ps-device-id` l'identifiant d'appareil. `ps-source` (ancienne clé de l'interrupteur) et `ps-prenom` (repris une fois à la migration) ne sont plus utilisées.
+- Clés préfixées `ps-`. `ps-enfants` porte les enfants et leurs suivis, `ps-reprise` le dernier endroit ouvert, `ps-derniers-modules` le dernier module ouvert par enfant, `ps-remises` les remises à zéro de Passation, `ps-medicaments` les fiches médicaments (`ps-doliprane` n'est plus lue après la migration), `ps-evenements` la collection d'événements, `ps-device-id` l'identifiant d'appareil. `ps-source` (ancienne clé de l'interrupteur) et `ps-prenom` (repris une fois à la migration) ne sont plus utilisées.
 - **Rétention 7 jours, appliquée à la lecture seulement** (`evenementsConserves`). Jamais d'écriture destructive depuis un effet.
 - L'export CSV n'inclut l'identifiant d'appareil que sur demande explicite (`avecDeviceId`).
 - Sur iOS, l'app doit être installée sur l'écran d'accueil : dans un simple onglet Safari, le stockage peut être effacé après 7 jours sans visite.
