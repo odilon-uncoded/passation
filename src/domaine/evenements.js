@@ -12,7 +12,6 @@
 
 export const TYPES = ['biberon', 'selle', 'sommeil', 'humeur']
 export const SOURCES = ['maison', 'creche']
-export const QUANTITES_RAPIDES = [90, 120, 150, 180]
 export const QUANTITE_MAX = 500
 
 // Rangées par consistance. Pas de "normale" : ce serait une norme.

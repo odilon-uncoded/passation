@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { Baby, Drop, Moon, Smiley, Sun, X } from '@phosphor-icons/react'
 import { creerBiberon, creerHumeur, creerSelle, creerSommeil } from '../domaine/evenements'
 import { sommeilEnCours } from '../domaine/journee'
+import { derniereQuantite } from '../domaine/quantites'
 import { annulationAjout, annulationModif, annuler } from '../domaine/annulation'
 import SaisieBiberon from './SaisieBiberon'
 import SaisieSelle from './SaisieSelle'
@@ -107,6 +108,7 @@ export default function ZoneSaisie({ items, actions, deviceId, enfantId, actifs 
           </div>
           {ouvert === 'biberon' && (
             <SaisieBiberon
+              derniere={derniereQuantite(items)}
               onMaintenant={(quantite) => ajouter(creerBiberon({ ...champsCommuns(), quantite }), true)}
               onEnregistrer={(quantite, timestamp) =>
                 ajouter(creerBiberon({ source: SOURCE, deviceId, enfantId, timestamp, quantite }), false)

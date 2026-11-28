@@ -2,7 +2,7 @@ import { render, screen, fireEvent, act, within } from '@testing-library/react'
 import { renderPassation } from '../test/app'
 import { CLE_EVENEMENTS } from '../domaine/evenements'
 import { DUREE_BANDEAU } from './Bandeau'
-import { at } from '../test/dates'
+import { at, ev } from '../test/dates'
 
 const stocke = () => JSON.parse(localStorage.getItem(CLE_EVENEMENTS) ?? '[]')
 const tap = (nom) => fireEvent.click(screen.getByRole('button', { name: nom }))
@@ -15,6 +15,43 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 describe('saisie', () => {
+  const semerBiberons = (...bibs) =>
+    localStorage.setItem(CLE_EVENEMENTS, JSON.stringify(bibs.map(([h, quantite]) => ev({ type: 'biberon', timestamp: at(21, h, 0), quantite }))))
+
+  it('sans biberon connu : 90 à 210, rien de choisi', () => {
+    renderPassation()
+    tap('Biberon')
+    for (const q of ['90', '120', '150', '180', '210']) expect(screen.getByRole('button', { name: q })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Confirmer' })).toBeDisabled()
+  })
+
+  it('Biberon puis Confirmer : la dernière quantité est déjà choisie', () => {
+    semerBiberons([14, 210])
+    renderPassation()
+    tap('Biberon')
+    for (const q of ['150', '180', '240', '270']) expect(screen.getByRole('button', { name: q })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '90' })).toBeNull()
+    expect(screen.getByRole('button', { name: '210', pressed: true })).toBeInTheDocument()
+    expect(screen.getByLabelText('Récapitulatif')).toHaveTextContent('Biberon 210 ml à 17h00')
+    tap('Confirmer')
+    expect(stocke().filter((e) => e.quantite === 210)).toHaveLength(2)
+  })
+
+  it('un biberon « ? » ne compte pas comme dernière quantité', () => {
+    semerBiberons([10, 180], [14, null])
+    renderPassation()
+    tap('Biberon')
+    expect(screen.getByRole('button', { name: '180', pressed: true })).toBeInTheDocument()
+  })
+
+  it('une dernière quantité libre revient dans le champ', () => {
+    semerBiberons([14, 135])
+    renderPassation()
+    tap('Biberon')
+    expect(screen.getByLabelText('Autre quantité en ml')).toHaveValue(135)
+    expect(screen.getByLabelText('Récapitulatif')).toHaveTextContent('Biberon 135 ml')
+  })
+
   it('Biberon, 120, Confirmer : rien n’est enregistré avant Confirmer', () => {
     renderPassation()
     tap('Biberon')

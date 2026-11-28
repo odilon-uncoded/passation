@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { HUMEURS, QUANTITES_RAPIDES, QUANTITE_MAX, SELLE_TYPES } from '../domaine/evenements'
+import { HUMEURS, QUANTITE_MAX, SELLE_TYPES } from '../domaine/evenements'
 
 // Le même bouton de choix partout, Passation et Santé : canard quand il est
 // choisi.
@@ -8,29 +8,22 @@ export const bouton = (actif) =>
     actif ? 'bg-canard text-white border-encre' : 'bg-fond text-encre border-encre'
   }`
 
-// Le "?" vaut null : la quantité n'est pas connue.
-// Une quantité libre déjà enregistrée (135) s'affiche dans le champ.
-export function ChoixBiberon({ valeur, onChoisir }) {
-  const [libre, setLibre] = useState(valeur != null && !QUANTITES_RAPIDES.includes(valeur) ? String(valeur) : '')
+// Les quantités viennent de `quantitesRapides` (centrées sur le dernier
+// biberon). Le "?" vaut null : la quantité n'est pas connue.
+// Une quantité libre (135) s'affiche dans le champ.
+export function ChoixBiberon({ valeur, quantites, onChoisir }) {
+  const [libre, setLibre] = useState(valeur != null && !quantites.includes(valeur) ? String(valeur) : '')
   const q = parseInt(libre, 10)
   const libreValide = Number.isInteger(q) && q > 0 && q <= QUANTITE_MAX
 
   return (
     <div className="flex flex-col gap-2">
       <div className="grid grid-cols-5 gap-2">
-        {QUANTITES_RAPIDES.map((q) => (
-          <button key={q} type="button" onClick={() => onChoisir(q)} className={bouton(valeur === q)}>
-            {q}
+        {quantites.map((v) => (
+          <button key={v} type="button" aria-pressed={valeur === v} onClick={() => onChoisir(v)} className={bouton(valeur === v)}>
+            {v}
           </button>
         ))}
-        <button
-          type="button"
-          aria-label="Quantité inconnue"
-          onClick={() => onChoisir(null)}
-          className={bouton(valeur === null)}
-        >
-          ?
-        </button>
       </div>
       <form
         className="flex gap-2"
@@ -44,7 +37,7 @@ export function ChoixBiberon({ valeur, onChoisir }) {
           inputMode="numeric"
           min="1"
           max={QUANTITE_MAX}
-          placeholder="Autre quantité (ml)"
+          placeholder="Autre (ml)"
           aria-label="Autre quantité en ml"
           value={libre}
           onChange={(e) => setLibre(e.target.value)}
@@ -53,9 +46,18 @@ export function ChoixBiberon({ valeur, onChoisir }) {
         <button
           type="submit"
           disabled={!libreValide}
-          className={`${bouton(libreValide && valeur === q && !QUANTITES_RAPIDES.includes(q))} px-5 disabled:opacity-30`}
+          className={`${bouton(libreValide && valeur === q && !quantites.includes(q))} px-5 disabled:opacity-30`}
         >
           OK
+        </button>
+        <button
+          type="button"
+          aria-label="Quantité inconnue"
+          aria-pressed={valeur === null}
+          onClick={() => onChoisir(null)}
+          className={`${bouton(valeur === null)} w-cible shrink-0`}
+        >
+          ?
         </button>
       </form>
     </div>
