@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Check } from '@phosphor-icons/react'
 import { ITEMS, MODULES, itemsValides } from '../domaine/enfants'
+import ImportBadge from './ImportBadge'
 
 // Le prénom (facultatif) et ce qu'on veut suivre. Sert à l'arrivée dans l'app
 // (onboarding), à l'ajout d'un enfant et à la modification : chaque enfant
 // n'a que les suivis dont il a besoin.
-export default function EditeurEnfant({ enfant, accueil = false, onValider, onRetour }) {
+export default function EditeurEnfant({ enfant, accueil = false, onValider, onRetour, badge, onBadge }) {
   const [prenom, setPrenom] = useState(enfant?.prenom ?? '')
   const [choisis, setChoisis] = useState(() => itemsValides(enfant?.items ?? []))
   const valide = choisis.length > 0
@@ -68,6 +69,9 @@ export default function EditeurEnfant({ enfant, accueil = false, onValider, onRe
           </div>
         ))}
       </div>
+
+      {/* Seulement pour un enfant qui existe déjà : le badge lui est rattaché. */}
+      {enfant && onBadge && <ImportBadge badge={badge} onBadge={onBadge} />}
 
       <button
         type="button"

@@ -28,6 +28,7 @@ export default function ModuleSante({
   actionsCrises,
   medicaments,
   actionsMedicaments,
+  onBadge,
 }) {
   const [ecran, setEcran] = useState('maintenant')
   // La fiche ouverte dans l'éditeur : un identifiant, ou 'nouveau'.
@@ -98,7 +99,7 @@ export default function ModuleSante({
         {/* Collé en haut quand on fait défiler : changer de module reste à un
             tap. Pendant une saisie, la zone rétrécit et il laisse la place. */}
         <div className="sticky top-0 z-10 -mx-4 px-4 bg-papier pt-[max(0.5rem,env(safe-area-inset-top))]">
-          <EnteteModule libelle={libelle} module="Santé" modules={modules} onModule={onModule} onAccueil={onAccueil} />
+          <EnteteModule libelle={libelle} module="Santé" modules={modules} onModule={onModule} onAccueil={onAccueil} onBadge={onBadge} />
         </div>
         {ecran === 'maintenant' && (
           <div className="flex flex-col gap-4 pb-4">

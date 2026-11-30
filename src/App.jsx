@@ -6,6 +6,7 @@ import { CLE_SANTE, santeConservees, santeDeEnfant } from './domaine/sante'
 import { CLE_CRISES, CLE_PROTOCOLES, protocoleValide } from './domaine/crise'
 import { CLE_DOLIPRANE, CLE_MEDICAMENTS, ficheDepuisReglageDoliprane, medicamentsDeEnfant } from './domaine/medicaments'
 import { CLE_REMISES, creerRemise, remiseValide, sansMasques } from './domaine/remise'
+import { CLE_BADGES, badgeDe, creerBadge } from './domaine/badge'
 import {
   CLE_DERNIERS_MODULES,
   CLE_ENFANTS,
@@ -26,6 +27,7 @@ import Accueil from './components/Accueil'
 import EditeurEnfant from './components/EditeurEnfant'
 import ModulePassation from './components/ModulePassation'
 import ModuleSante from './components/ModuleSante'
+import EcranBadge from './components/EcranBadge'
 
 // L'ancien prénom, d'avant les enfants : repris une fois, puis plus utilisé.
 const CLE_ANCIEN_PRENOM = 'ps-prenom'
@@ -103,9 +105,12 @@ export default function App() {
   const [medicaments, actionsMedicaments] = useLocalCollection(CLE_MEDICAMENTS)
   const [enfantsBruts, actionsEnfants] = useLocalCollection(CLE_ENFANTS)
   const [remises, actionsRemises] = useLocalCollection(CLE_REMISES)
+  const [badges, actionsBadges] = useLocalCollection(CLE_BADGES)
   const deviceId = useDeviceId()
   const [vue, setVue] = useState({ ecran: 'accueil' })
   const [reprise, setReprise] = useState(lireReprise)
+  // L'enfant dont le badge est affiché en plein écran, par-dessus la vue.
+  const [badgeOuvert, setBadgeOuvert] = useState(null)
 
   const enfants = enfantsTries(enfantsBruts)
   const premierId = enfants[0]?.id
@@ -131,6 +136,22 @@ export default function App() {
   const repriseValide = enfantReprise && modulesDeEnfant(enfantReprise).some((m) => m.id === reprise.module)
 
   const accueil = () => setVue({ ecran: 'accueil' })
+
+  // Le badge Paris Famille : un QR à présenter à la badgeuse de la crèche.
+  // Le bouton n'existe que si un badge a été importé pour cet enfant.
+  const badgeDeEnfant = (enfant) => badgeDe(badges, enfant.id)
+  const ouvrirBadge = (enfant) => (badgeDeEnfant(enfant) ? () => setBadgeOuvert(enfant.id) : undefined)
+  const enregistrerBadge = (enfant, code) => {
+    if (code === null) return actionsBadges.remove(enfant.id)
+    const badge = creerBadge(enfant.id, code)
+    if (badge) actionsBadges.add(badge)
+  }
+
+  const enfantBadge = badgeOuvert && parId(badgeOuvert)
+  const badgeAffiche = enfantBadge && badgeDeEnfant(enfantBadge)
+  if (badgeAffiche) {
+    return <EcranBadge code={badgeAffiche.code} libelle={libelleDe(enfantBadge)} onFermer={() => setBadgeOuvert(null)} />
+  }
 
   // Première ouverture, sans enfant : l'onboarding.
   if (enfants.length === 0) {
@@ -174,6 +195,7 @@ export default function App() {
           onAccueil={accueil}
           modules={modulesDeEnfant(enfant)}
           onModule={(m) => ouvrirModule(enfant, m)}
+          onBadge={ouvrirBadge(enfant)}
         />
       )
     }
@@ -199,6 +221,7 @@ export default function App() {
           actionsCrises={actionsCrises}
           medicaments={medicamentsDeEnfant(medicaments, enfant.id)}
           actionsMedicaments={actionsMedicaments}
+          onBadge={ouvrirBadge(enfant)}
         />
       )
     }
@@ -213,6 +236,8 @@ export default function App() {
         <EditeurEnfant
           key={vue.enfantId ?? 'nouveau'}
           enfant={enfant}
+          badge={enfant ? badgeDeEnfant(enfant) : null}
+          onBadge={enfant ? (code) => enregistrerBadge(enfant, code) : undefined}
           onRetour={accueil}
           onValider={({ prenom, items: suivis }) => {
             if (enfant) {
@@ -239,6 +264,8 @@ export default function App() {
         onOuvrir={ouvrirEnfant}
         onModifier={(enfant) => setVue({ ecran: 'editeur', enfantId: enfant.id })}
         onAjouter={() => setVue({ ecran: 'editeur', enfantId: null })}
+        aUnBadge={(enfant) => Boolean(badgeDeEnfant(enfant))}
+        onBadge={(enfant) => setBadgeOuvert(enfant.id)}
       />
     </div>
   )

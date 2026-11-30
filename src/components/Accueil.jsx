@@ -1,9 +1,9 @@
-import { GearSix, Plus, ArrowCounterClockwise } from '@phosphor-icons/react'
+import { GearSix, Plus, ArrowCounterClockwise, QrCode } from '@phosphor-icons/react'
 import { libelleEnfant, libelleItems } from '../domaine/enfants'
 
 // L'écran d'ouverture : qui suit-on ? Un gros bouton « Reprendre » ramène au
 // dernier endroit utilisé, pour que la saisie à la crèche reste rapide.
-export default function Accueil({ enfants, reprise, onOuvrir, onReprendre, onModifier, onAjouter }) {
+export default function Accueil({ enfants, reprise, onOuvrir, onReprendre, onModifier, onAjouter, aUnBadge = () => false, onBadge }) {
   return (
     <section aria-labelledby="accueil-titre" className="flex flex-col gap-4 pb-6">
       <h1 id="accueil-titre" className="text-2xl font-bold">
@@ -49,6 +49,16 @@ export default function Accueil({ enfants, reprise, onOuvrir, onReprendre, onMod
                   <span className="text-base text-doux leading-snug">{libelleItems(enfant)}</span>
                 </span>
               </button>
+              {aUnBadge(enfant) && (
+                <button
+                  type="button"
+                  aria-label={`Badge de ${libelle}`}
+                  onClick={() => onBadge(enfant)}
+                  className="w-cible shrink-0 rounded-2xl bg-fond border-2 border-canard flex items-center justify-center text-canard shadow-sm"
+                >
+                  <QrCode size={30} weight="bold" />
+                </button>
+              )}
               <button
                 type="button"
                 aria-label={`Modifier ${libelle}`}

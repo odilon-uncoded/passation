@@ -137,13 +137,26 @@ Décidée avec Odilon : faciliter la prise d'information et sa validation.
 - Effet connu : après « Repartir de zéro », les saisies masquées ne comptent plus, les choix reviennent à 90 à 210 jusqu'au biberon suivant.
 - **Écartés** : la saisie à la suite (panneau qui reste ouvert après Confirmer, gain d'un tap jugé trop faible), l'ouverture directe de Santé pendant une crise.
 
+### Badge Paris Famille (2026-11-30)
+
+Demandé par Odilon : la crèche fait badger à chaque dépose et récupération, avec un QR code fourni par Paris Famille (PDF téléchargé sur le portail, une planche du même QR répété).
+
+- **Import une fois**, dans la fiche de l'enfant (roue crantée, enfant existant seulement) : « Importer le PDF ». Le PDF est lu sur le téléphone (`src/lib/lireBadgePdf.js`, pdf.js + jsQR, chargés à la demande), seul le texte du QR est gardé. Enregistré dès la lecture, sans Valider. « Remplacer le PDF », « Retirer le badge » (second tap). Un PDF sans QR : « Aucun QR code trouvé dans ce fichier. »
+- **Le QR est redessiné** en SVG (`src/domaine/badge.js`, `qrcode-generator`), noir sur blanc avec sa marge, net à toute taille. Vérifié : il se relit à l'identique du PDF.
+- **Badger** : bouton QR sur la carte de l'enfant à l'accueil et en haut du module (icône seule, à droite du nom). Plein écran blanc, le QR au plus grand, « Fermer » en bas, retour au même écran. Le bouton n'existe que si un badge est importé.
+- **Rien n'est noté** au badge (pas d'heure de dépose ou de récupération) : l'app reste simple.
+- **PDF seulement**, pas de capture d'écran.
+- Une page web ne règle pas la luminosité : la monter à la main si la badgeuse lit mal.
+- Le lecteur PDF (près de 2 Mo) est exclu du cache du service worker : l'import demande du réseau, une fois. Il passe la CSP (pas d'eval, pas de police injectée).
+- Le code identifie l'enfant auprès de la Ville : comme le prénom, il reste dans `ps-badges` sur le téléphone, jamais dans le code, le dépôt ni les tests (codes fictifs).
+
 ## Données et confidentialité
 
 Les données concernent un mineur.
 
 - **Local-first** : tout reste sur l'appareil, en localStorage. Aucun serveur, aucun traceur, aucun CDN, polices système.
 - Ne collecter que ce qui est affiché. Le prénom est optionnel, dans sa propre clé, et ne figure jamais dans un événement ni dans l'export.
-- Clés préfixées `ps-`. `ps-enfants` porte les enfants et leurs suivis, `ps-reprise` le dernier endroit ouvert, `ps-derniers-modules` le dernier module ouvert par enfant, `ps-remises` les remises à zéro de Passation, `ps-medicaments` les fiches médicaments (`ps-doliprane` n'est plus lue après la migration), `ps-evenements` la collection d'événements, `ps-device-id` l'identifiant d'appareil. `ps-source` (ancienne clé de l'interrupteur) et `ps-prenom` (repris une fois à la migration) ne sont plus utilisées.
+- Clés préfixées `ps-`. `ps-enfants` porte les enfants et leurs suivis, `ps-reprise` le dernier endroit ouvert, `ps-derniers-modules` le dernier module ouvert par enfant, `ps-remises` les remises à zéro de Passation, `ps-medicaments` les fiches médicaments (`ps-doliprane` n'est plus lue après la migration), `ps-badges` le badge Paris Famille de chaque enfant (`{ id: enfantId, code, le }`), `ps-evenements` la collection d'événements, `ps-device-id` l'identifiant d'appareil. `ps-source` (ancienne clé de l'interrupteur) et `ps-prenom` (repris une fois à la migration) ne sont plus utilisées.
 - **Rétention 7 jours, appliquée à la lecture seulement** (`evenementsConserves`). Jamais d'écriture destructive depuis un effet.
 - L'export CSV n'inclut l'identifiant d'appareil que sur demande explicite (`avecDeviceId`).
 - Sur iOS, l'app doit être installée sur l'écran d'accueil : dans un simple onglet Safari, le stockage peut être effacé après 7 jours sans visite.

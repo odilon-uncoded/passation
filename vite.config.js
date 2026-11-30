@@ -32,6 +32,9 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png}'],
+        // Le lecteur PDF ne sert qu'à importer le badge, une fois, avec du
+        // réseau : il n'alourdit pas chaque mise à jour de l'app.
+        globIgnores: ['**/assets/pdf-*.js', '**/assets/pdf.worker*', '**/assets/lireBadgePdf-*.js'],
       },
     }),
   ],
