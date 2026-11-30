@@ -21,6 +21,11 @@ Une page d'accueil avec une carte par enfant. Chaque enfant a ses modules, chois
 - Protocole de crise saisi par l'utilisateur : chrono, palier en cours, heure prévue de la prochaine prise.
 - Résumé des 24 dernières heures à copier en texte.
 
+**Badge Paris Famille** (crèche)
+- La crèche fait badger à chaque dépose et récupération avec un QR code fourni par Paris Famille.
+- On importe une fois le PDF des QR codes téléchargé sur le portail, dans la fiche de l'enfant (roue crantée). Le PDF est lu sur le téléphone, seul le code est gardé.
+- Un bouton QR, sur la carte de l'enfant et en haut du suivi, l'affiche en plein écran pour la badgeuse.
+
 ## Ce qu'elle ne fait pas
 
 L'app ne conseille rien et n'interprète rien. Elle note, additionne et soustrait des heures, et réaffiche les chiffres que l'utilisateur a saisis. Pas de seuil, pas de « fièvre », pas de « tu peux redonner ». L'ordonnance et le protocole du médecin restent la référence.
@@ -29,7 +34,7 @@ Pas de serveur, pas de compte, pas de notifications, pas de police téléchargé
 
 ## Données
 
-Tout reste dans le navigateur du téléphone (`localStorage`). Rien n'est envoyé ailleurs. Ce dépôt est public : il ne contient ni donnée de santé, ni protocole, ni prénom. Les réglages médicaux sont saisis dans l'app, sur l'appareil.
+Tout reste dans le navigateur du téléphone (`localStorage`). Rien n'est envoyé ailleurs, même le PDF du badge. Ce dépôt est public : il ne contient ni donnée de santé, ni protocole, ni prénom, ni code de badge. Les réglages médicaux sont saisis dans l'app, sur l'appareil.
 
 Effacer les données du site dans le navigateur efface les saisies.
 
@@ -45,7 +50,7 @@ npm run build     # build de production dans dist/
 npm run deploy    # build puis publication sur Cloudflare Pages
 ```
 
-Stack : React 18, Vite, Tailwind CSS, vite-plugin-pwa, Vitest et Testing Library.
+Stack : React 18, Vite, Tailwind CSS, vite-plugin-pwa, Vitest et Testing Library. Pour le badge : pdf.js et jsQR (chargés seulement à l'import), qrcode-generator.
 
 ## Organisation du code
 
